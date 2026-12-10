@@ -19,6 +19,8 @@
       --up: #ef4444;
       --down: #3b82f6;
       --danger: #dc2626;
+      --issue-bg: #fffbeb;
+      --issue-border: #fde68a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -53,6 +55,35 @@
     button.primary:hover { opacity: 0.92; }
     button.danger { color: var(--danger); border-color: #fecaca; }
     button:hover { background: #f9fafb; }
+
+    /* 이슈 배너 카드 */
+    .issue-card {
+      background: var(--issue-bg);
+      border: 1px solid var(--issue-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .issue-badge {
+      background: #f59e0b;
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .issue-text {
+      font-size: 0.95rem;
+      color: #78350f;
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
 
     .summary-grid {
       display: grid;
@@ -149,6 +180,16 @@
     .input-row input:first-child { flex: 1.2; }
     .input-row input:nth-child(2) { flex: 1; text-align: right; }
     .input-row button { padding: 4px 10px; color: var(--sub); }
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      resize: vertical;
+      min-height: 68px;
+    }
     .modal-footer {
       display: flex; justify-content: flex-end; gap: 8px;
       margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border);
@@ -185,6 +226,12 @@
 
     <!-- 대시보드 본문 -->
     <div id="dashboard" style="display:none;">
+      <!-- 이슈 표시 영역 (내용이 있을 때만 표시됨) -->
+      <div id="issueBox" class="issue-card" style="display:none;">
+        <span class="issue-badge">* 이슈</span>
+        <div id="issueContent" class="issue-text"></div>
+      </div>
+
       <div class="summary-grid">
         <div class="card">
           <div class="card-title">총 자산</div>
@@ -249,6 +296,11 @@
         <input type="text" id="inputDate" placeholder="예: 12/17" style="width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.95rem;" />
       </div>
 
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">📝 이달의 이슈 / 특이사항</label>
+        <textarea id="inputIssue" placeholder="예: 밥솥 구입, 자동차보험 갱신, 명절 지출 등 (없으면 비워두세요)"></textarea>
+      </div>
+
       <div class="form-section">
         <div class="form-section-header">
           <span>🟢 예금성 자산 (숫자만 입력)</span>
@@ -275,7 +327,7 @@
 
       <div class="form-section">
         <div class="form-section-header">
-          <span>💳 월급 차감 / 카드 청구액 / 메모</span>
+          <span>💳 월급 차감 / 카드 청구액 / 계획</span>
           <button type="button" onclick="addRow('extraInputs', '', '', true)">+ 항목 추가</button>
         </div>
         <div id="extraInputs"></div>
@@ -291,8 +343,8 @@
   <script>
     const STORAGE_KEY = "my_private_asset_records_v1";
 
-    // 처음 시작할 때 기본 틀로 보여줄 계좌 이름만 세팅 (금액은 모두 0원, 외부 노출 없음)
     const DEFAULT_TEMPLATE = {
+      issue: "",
       deposit: [
         { name: "OK짠테크통장2", val: 0 },
         { name: "SBI생활파킹통장", val: 0 },
@@ -366,11 +418,13 @@
       if (edit && records[currentIdx]) {
         baseData = records[currentIdx];
         document.getElementById("inputDate").value = baseData.date;
+        document.getElementById("inputIssue").value = baseData.issue || "";
       } else {
-        // 새 기록 시 직전 기록이 있으면 계좌 목록과 금액을 그대로 복사해서 불러옴 (수정하기 편하도록!)
         baseData = records.length > 0 ? records[records.length - 1] : DEFAULT_TEMPLATE;
         const today = new Date();
         document.getElementById("inputDate").value = `${today.getMonth() + 1}/${today.getDate()}`;
+        // 새 날짜를 기록할 때는 이슈 칸은 깔끔하게 비워둠
+        document.getElementById("inputIssue").value = "";
       }
 
       baseData.deposit.forEach(item => addRow("depositInputs", item.name, item.val, false));
@@ -411,6 +465,7 @@
       }
       const newObj = {
         date,
+        issue: document.getElementById("inputIssue").value.trim(),
         deposit: collectRows("depositInputs", false),
         invest: collectRows("investInputs", false),
         flex: collectRows("flexInputs", false),
@@ -534,6 +589,15 @@
 
       const curr = snapshots[currentIdx];
       const prev = currentIdx > 0 ? snapshots[currentIdx - 1] : null;
+
+      // 이슈 배너 표시 제어
+      const issueBox = document.getElementById("issueBox");
+      if (curr.issue && curr.issue.trim() !== "") {
+        issueBox.style.display = "flex";
+        document.getElementById("issueContent").textContent = curr.issue;
+      } else {
+        issueBox.style.display = "none";
+      }
 
       document.getElementById("totalAmount").textContent = formatWon(curr.total);
       document.getElementById("depositAmount").textContent = formatWon(curr.depositSum);
