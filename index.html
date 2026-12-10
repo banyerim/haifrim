@@ -627,6 +627,7 @@
       sessionStorage.removeItem(SESSION_PIN_KEY);
       currentVaultId = "";
       records = [];
+      currentIdx = 0;
       document.getElementById("pinInput").value = "";
       document.getElementById("appScreen").style.display = "none";
       document.getElementById("loginScreen").style.display = "block";
@@ -645,6 +646,7 @@
           const jsonStr = data.fields?.payload?.stringValue;
           if (jsonStr) {
             records = JSON.parse(jsonStr);
+            currentIdx = Math.max(0, records.length - 1);
             statusEl.textContent = "☁️ 모든 기기와 실시간 동기화됨";
             statusEl.style.color = "var(--deposit)";
             renderApp();
@@ -652,11 +654,13 @@
           }
         }
         records = [];
+        currentIdx = 0;
         statusEl.textContent = "☁️ 새 금고 연결됨 (데이터를 입력해 주세요)";
         statusEl.style.color = "var(--deposit)";
         renderApp();
       } catch (e) {
         records = [];
+        currentIdx = 0;
         statusEl.textContent = "⚠️ 네트워크 연결을 확인해 주세요";
         statusEl.style.color = "var(--danger)";
         renderApp();
@@ -908,7 +912,7 @@
           const parsed = JSON.parse(e.target.result);
           if (!Array.isArray(parsed)) throw new Error();
           records = parsed;
-          currentIdx = records.length - 1;
+          currentIdx = Math.max(0, records.length - 1);
           await syncToCloud();
           alert("백업 데이터를 불러와 클라우드에 동기화했습니다.");
         } catch {
