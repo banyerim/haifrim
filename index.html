@@ -154,6 +154,19 @@
     td { padding: 7px 4px; border-bottom: 1px solid #f3f4f6; }
     td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
     tr:last-child td { border-bottom: none; }
+    tr.bank-header td {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 7px 8px;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    tr.bank-item td:first-child {
+      padding-left: 14px;
+      color: #374151;
+    }
     tr.subtotal td {
       background: #f8fafc;
       font-weight: 700;
@@ -234,11 +247,49 @@
     .input-row input.col-note { flex: 0.9; font-size: 0.82rem; color: var(--sub); }
     .input-row button { padding: 4px 10px; color: var(--sub); }
 
+    .bank-group-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .bank-group-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .bank-group-top input.bank-title-input {
+      flex: 1;
+      min-width: 120px;
+      padding: 6px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+    .bank-group-sum {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .bank-group-top button {
+      padding: 5px 9px;
+      font-size: 0.8rem;
+    }
+
     .salary-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .salary-box label {
       display: block;
@@ -426,26 +477,26 @@
 
       <div class="form-section">
         <div class="form-section-header">
-          <span>💰 월급 차감 목록 & 저축가능액 자동 계산</span>
-          <button type="button" onclick="addDeductionRow('', '', '')">+ 지출 항목 추가</button>
+          <span>💰 월급 차감 목록 & 저축가능액 (은행별 구분)</span>
+          <button type="button" onclick="addBankGroup('', [])">+ 은행 그룹 추가</button>
         </div>
 
         <div class="salary-grid">
           <div class="salary-box">
             <label>월급 (수입)</label>
-            <input type="text" id="inputSalary" placeholder="0" oninput="formatMoneyInput(this); updateSalaryPreview();" />
+            <input type="text" id="inputSalary" placeholder="금액 입력" oninput="formatMoneyInput(this); updateSalaryPreview();" />
           </div>
           <div class="salary-box">
             <label>생활비 (예정액)</label>
-            <input type="text" id="inputLiving" placeholder="0" oninput="formatMoneyInput(this); updateSalaryPreview();" />
+            <input type="text" id="inputLiving" placeholder="금액 입력" oninput="formatMoneyInput(this); updateSalaryPreview();" />
           </div>
         </div>
 
-        <div style="font-size:0.8rem; color:var(--sub); font-weight:600; margin-bottom:6px;">차감될 지출 항목 (항목명 / 금액 / 이체 메모)</div>
-        <div id="deductionInputs"></div>
+        <div style="font-size:0.8rem; color:var(--sub); font-weight:600; margin-bottom:8px;">은행별 출금 항목 (은행명 입력 후 아래에 지출 항목을 추가하세요)</div>
+        <div id="bankGroupsContainer"></div>
 
         <div class="live-calc-bar">
-          <span>지출 합계: <b id="previewDeductSum">0원</b></span>
+          <span>총 지출 합계: <b id="previewDeductSum">0원</b></span>
           <span>1차 차감 후 잔액: <b id="previewAfterDeduct">0원</b></span>
           <span>최종 저축가능액: <b id="previewSaveable">0원</b></span>
         </div>
@@ -471,35 +522,55 @@
     const DEFAULT_TEMPLATE = {
       issue: "",
       deposit: [
-        { name: "OK짠테크통장2", val: 0 },
-        { name: "SBI생활파킹통장", val: 0 },
-        { name: "DB행복파킹통장", val: 0 },
-        { name: "주택청약종합저축", val: 0 }
+        { name: "OK짠테크통장2", val: "" },
+        { name: "SBI생활파킹통장", val: "" },
+        { name: "DB행복파킹통장", val: "" },
+        { name: "주택청약종합저축", val: "" }
       ],
       invest: [
-        { name: "나무증권", val: 0 },
-        { name: "ISA(미래에셋)", val: 0 },
-        { name: "연금저축(미래에셋)", val: 0 }
+        { name: "나무증권", val: "" },
+        { name: "ISA(미래에셋)", val: "" },
+        { name: "연금저축(미래에셋)", val: "" }
       ],
       flex: [
-        { name: "국민은행", val: 0 },
-        { name: "신한은행", val: 0 },
-        { name: "새마을금고", val: 0 },
-        { name: "청주페이", val: 0 },
-        { name: "광주365파킹통장", val: 0 }
+        { name: "국민은행", val: "" },
+        { name: "신한은행", val: "" },
+        { name: "새마을금고", val: "" },
+        { name: "청주페이", val: "" },
+        { name: "광주365파킹통장", val: "" }
       ],
       salaryPlan: {
-        salary: 0,
-        living: 0,
+        salary: "",
+        living: "",
         saveNote: "나스닥, 에센피, 원큐, TDF 구입",
-        deductions: [
-          { name: "신한", val: 0, note: "신한 이체" },
-          { name: "삼성", val: 0, note: "" },
-          { name: "대출", val: 0, note: "" },
-          { name: "넷플", val: 4250, note: "" },
-          { name: "보험", val: 0, note: "국민 이체" },
-          { name: "노조", val: 15000, note: "국민 이체" },
-          { name: "농협", val: 0, note: "농협 이체" }
+        bankGroups: [
+          {
+            bankName: "신한은행",
+            items: [
+              { name: "신한카드", val: "", note: "" }
+            ]
+          },
+          {
+            bankName: "국민은행",
+            items: [
+              { name: "보험", val: "", note: "" },
+              { name: "노조", val: "", note: "" }
+            ]
+          },
+          {
+            bankName: "농협",
+            items: [
+              { name: "농협", val: "", note: "" }
+            ]
+          },
+          {
+            bankName: "기타 / 자동이체",
+            items: [
+              { name: "삼성카드", val: "", note: "" },
+              { name: "대출", val: "", note: "" },
+              { name: "넷플릭스", val: "", note: "" }
+            ]
+          }
         ]
       }
     };
@@ -518,6 +589,15 @@
     function formatMoneyInput(el) {
       const raw = el.value.replace(/[^0-9]/g, "");
       el.value = raw ? Number(raw).toLocaleString("ko-KR") : "";
+    }
+
+    function normalizeBankGroups(sp) {
+      if (!sp) return [];
+      if (Array.isArray(sp.bankGroups)) return sp.bankGroups;
+      if (Array.isArray(sp.deductions) && sp.deductions.length > 0) {
+        return [{ bankName: "지출 내역", items: sp.deductions }];
+      }
+      return [];
     }
 
     async function hashPin(pin) {
@@ -616,41 +696,75 @@
       const container = document.getElementById(containerId);
       const div = document.createElement("div");
       div.className = "input-row";
-      const displayVal = (val !== "" && val !== 0) ? Number(val).toLocaleString("ko-KR") : (val === 0 ? "0" : "");
+      const displayVal = (val !== "" && val !== null && val !== undefined && Number(val) !== 0)
+        ? Number(val).toLocaleString("ko-KR")
+        : "";
       div.innerHTML = `
         <input type="text" class="col-name" placeholder="항목명 (예: 나무증권)" value="${name}" />
-        <input type="text" class="col-val" placeholder="금액 (원)" value="${displayVal}" oninput="formatMoneyInput(this)" />
+        <input type="text" class="col-val" placeholder="금액 입력" value="${displayVal}" oninput="formatMoneyInput(this)" />
         <button type="button" onclick="this.parentElement.remove()">✕</button>
       `;
       container.appendChild(div);
     }
 
-    function addDeductionRow(name = "", val = "", note = "") {
-      const container = document.getElementById("deductionInputs");
+    function addBankGroup(bankName = "", items = []) {
+      const container = document.getElementById("bankGroupsContainer");
+      const groupDiv = document.createElement("div");
+      groupDiv.className = "bank-group-card";
+      groupDiv.innerHTML = `
+        <div class="bank-group-top">
+          <input type="text" class="bank-title-input" placeholder="은행명 (예: 신한은행)" value="${bankName}" />
+          <span class="bank-group-sum">합계: 0원</span>
+          <button type="button" onclick="addBankItemRow(this.closest('.bank-group-card').querySelector('.bank-items-list'), '', '', '')">+ 항목</button>
+          <button type="button" onclick="this.closest('.bank-group-card').remove(); updateSalaryPreview();" style="color:var(--danger);">삭제</button>
+        </div>
+        <div class="bank-items-list"></div>
+      `;
+      container.appendChild(groupDiv);
+
+      const listEl = groupDiv.querySelector(".bank-items-list");
+      if (items && items.length > 0) {
+        items.forEach(item => addBankItemRow(listEl, item.name, item.val, item.note || ""));
+      } else {
+        addBankItemRow(listEl, "", "", "");
+      }
+      updateSalaryPreview();
+    }
+
+    function addBankItemRow(listEl, name = "", val = "", note = "") {
       const div = document.createElement("div");
       div.className = "input-row";
-      const displayVal = (val !== "" && val !== 0) ? Number(val).toLocaleString("ko-KR") : (val === 0 ? "0" : "");
+      const displayVal = (val !== "" && val !== null && val !== undefined && Number(val) !== 0)
+        ? Number(val).toLocaleString("ko-KR")
+        : "";
       div.innerHTML = `
-        <input type="text" class="col-name" placeholder="지출명 (예: 대출)" value="${name}" />
-        <input type="text" class="col-val" placeholder="금액 (원)" value="${displayVal}" oninput="formatMoneyInput(this); updateSalaryPreview();" />
-        <input type="text" class="col-note" placeholder="메모 (예: 신한 이체)" value="${note}" />
+        <input type="text" class="col-name" placeholder="항목명 (예: 보험)" value="${name}" />
+        <input type="text" class="col-val" placeholder="금액 입력" value="${displayVal}" oninput="formatMoneyInput(this); updateSalaryPreview();" />
+        <input type="text" class="col-note" placeholder="메모 (선택)" value="${note}" />
         <button type="button" onclick="this.parentElement.remove(); updateSalaryPreview();">✕</button>
       `;
-      container.appendChild(div);
+      listEl.appendChild(div);
       updateSalaryPreview();
     }
 
     function updateSalaryPreview() {
       const salary = parseMoney(document.getElementById("inputSalary").value);
       const living = parseMoney(document.getElementById("inputLiving").value);
-      let deductSum = 0;
-      document.querySelectorAll("#deductionInputs .input-row").forEach(row => {
-        deductSum += parseMoney(row.querySelector(".col-val").value);
+      let totalDeductSum = 0;
+
+      document.querySelectorAll("#bankGroupsContainer .bank-group-card").forEach(group => {
+        let bankSum = 0;
+        group.querySelectorAll(".input-row").forEach(row => {
+          bankSum += parseMoney(row.querySelector(".col-val").value);
+        });
+        group.querySelector(".bank-group-sum").textContent = `합계: ${formatWon(bankSum)}`;
+        totalDeductSum += bankSum;
       });
-      const afterDeduct = salary - deductSum;
+
+      const afterDeduct = salary - totalDeductSum;
       const saveable = afterDeduct - living;
 
-      document.getElementById("previewDeductSum").textContent = formatWon(deductSum);
+      document.getElementById("previewDeductSum").textContent = formatWon(totalDeductSum);
       document.getElementById("previewAfterDeduct").textContent = formatWon(afterDeduct);
       document.getElementById("previewSaveable").textContent = formatWon(saveable);
     }
@@ -659,7 +773,7 @@
       isEditMode = edit;
       document.getElementById("modalTitle").textContent = edit ? "자산 기록 수정" : "새 날짜 자산 기록";
 
-      ["depositInputs", "investInputs", "flexInputs", "deductionInputs"].forEach(id => {
+      ["depositInputs", "investInputs", "flexInputs", "bankGroupsContainer"].forEach(id => {
         document.getElementById(id).innerHTML = "";
       });
 
@@ -675,16 +789,28 @@
         document.getElementById("inputIssue").value = "";
       }
 
-      (baseData.deposit || []).forEach(item => addRow("depositInputs", item.name, item.val));
-      (baseData.invest || []).forEach(item => addRow("investInputs", item.name, item.val));
-      (baseData.flex || []).forEach(item => addRow("flexInputs", item.name, item.val));
+      (baseData.deposit || []).forEach(item => addRow("depositInputs", item.name, edit ? item.val : ""));
+      (baseData.invest || []).forEach(item => addRow("investInputs", item.name, edit ? item.val : ""));
+      (baseData.flex || []).forEach(item => addRow("flexInputs", item.name, edit ? item.val : ""));
 
       const sp = baseData.salaryPlan || DEFAULT_TEMPLATE.salaryPlan;
-      document.getElementById("inputSalary").value = sp.salary ? Number(sp.salary).toLocaleString("ko-KR") : "";
-      document.getElementById("inputLiving").value = sp.living ? Number(sp.living).toLocaleString("ko-KR") : "";
+      document.getElementById("inputSalary").value = (edit && sp.salary) ? Number(sp.salary).toLocaleString("ko-KR") : "";
+      document.getElementById("inputLiving").value = (edit && sp.living) ? Number(sp.living).toLocaleString("ko-KR") : "";
       document.getElementById("inputSaveNote").value = sp.saveNote || "";
 
-      (sp.deductions || []).forEach(item => addDeductionRow(item.name, item.val, item.note || ""));
+      const groups = normalizeBankGroups(sp);
+      if (groups.length > 0) {
+        groups.forEach(g => {
+          const itemsForModal = (g.items || []).map(it => ({
+            name: it.name,
+            val: edit ? it.val : "",
+            note: it.note || ""
+          }));
+          addBankGroup(g.bankName, itemsForModal);
+        });
+      } else {
+        DEFAULT_TEMPLATE.salaryPlan.bankGroups.forEach(g => addBankGroup(g.bankName, g.items));
+      }
       updateSalaryPreview();
 
       document.getElementById("modalBackdrop").classList.add("open");
@@ -704,15 +830,22 @@
       return list;
     }
 
-    function collectDeductions() {
-      const list = [];
-      document.querySelectorAll("#deductionInputs .input-row").forEach(row => {
-        const name = row.querySelector(".col-name").value.trim();
-        const val = parseMoney(row.querySelector(".col-val").value);
-        const note = row.querySelector(".col-note").value.trim();
-        if (name) list.push({ name, val, note });
+    function collectBankGroups() {
+      const groups = [];
+      document.querySelectorAll("#bankGroupsContainer .bank-group-card").forEach(group => {
+        const bankName = group.querySelector(".bank-title-input").value.trim() || "기타";
+        const items = [];
+        group.querySelectorAll(".input-row").forEach(row => {
+          const name = row.querySelector(".col-name").value.trim();
+          const val = parseMoney(row.querySelector(".col-val").value);
+          const note = row.querySelector(".col-note").value.trim();
+          if (name) items.push({ name, val, note });
+        });
+        if (items.length > 0 || group.querySelector(".bank-title-input").value.trim()) {
+          groups.push({ bankName, items });
+        }
       });
-      return list;
+      return groups;
     }
 
     async function saveRecord() {
@@ -731,7 +864,7 @@
           salary: parseMoney(document.getElementById("inputSalary").value),
           living: parseMoney(document.getElementById("inputLiving").value),
           saveNote: document.getElementById("inputSaveNote").value.trim(),
-          deductions: collectDeductions()
+          bankGroups: collectBankGroups()
         }
       };
 
@@ -825,17 +958,15 @@
       const table = document.getElementById("salaryTable");
       const noteBox = document.getElementById("saveNoteDisplay");
       const sp = curr.salaryPlan;
+      const groups = normalizeBankGroups(sp);
 
-      if (!sp || (!sp.salary && (!sp.deductions || !sp.deductions.length))) {
-        table.innerHTML = `<tr><td style="color:var(--sub)">[수정] 버튼을 눌러 월급과 지출 항목을 입력해 보세요.</td><td></td></tr>`;
+      if (!sp || (!sp.salary && groups.length === 0)) {
+        table.innerHTML = `<tr><td style="color:var(--sub)">[수정] 버튼을 눌러 월급과 은행별 지출 항목을 입력해 보세요.</td><td></td></tr>`;
         noteBox.style.display = "none";
         return;
       }
 
-      const deductSum = sum(sp.deductions);
-      const afterDeduct = (Number(sp.salary) || 0) - deductSum;
-      const saveable = afterDeduct - (Number(sp.living) || 0);
-
+      let totalDeductSum = 0;
       let html = `
         <tr class="subtotal">
           <td>월급 (수입)</td>
@@ -843,19 +974,32 @@
         </tr>
       `;
 
-      (sp.deductions || []).forEach(d => {
+      groups.forEach(g => {
+        const bankSum = sum(g.items);
+        totalDeductSum += bankSum;
         html += `
-          <tr>
-            <td>- ${d.name}${d.note ? `<span class="memo-tag">${d.note}</span>` : ""}</td>
-            <td>${formatWon(d.val)}</td>
+          <tr class="bank-header">
+            <td>🏦 ${g.bankName}</td>
+            <td style="color:var(--primary);">${formatWon(bankSum)}</td>
           </tr>
         `;
+        (g.items || []).forEach(d => {
+          html += `
+            <tr class="bank-item">
+              <td>· ${d.name}${d.note ? `<span class="memo-tag">${d.note}</span>` : ""}</td>
+              <td>${formatWon(d.val)}</td>
+            </tr>
+          `;
+        });
       });
+
+      const afterDeduct = (Number(sp.salary) || 0) - totalDeductSum;
+      const saveable = afterDeduct - (Number(sp.living) || 0);
 
       html += `
         <tr class="subtotal">
-          <td>지출 합계</td>
-          <td style="color:var(--up)">-${formatWon(deductSum)}</td>
+          <td>총 지출 합계</td>
+          <td style="color:var(--up)">-${formatWon(totalDeductSum)}</td>
         </tr>
         <tr class="subtotal">
           <td>1차 차감 후 잔액</td>
