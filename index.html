@@ -127,13 +127,45 @@
 
     .details-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 16px;
     }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-    td { padding: 8px 4px; border-bottom: 1px solid #f3f4f6; }
+    td { padding: 7px 4px; border-bottom: 1px solid #f3f4f6; }
     td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
     tr:last-child td { border-bottom: none; }
+    tr.subtotal td {
+      background: #f8fafc;
+      font-weight: 700;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    tr.highlight-save td {
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.96rem;
+      border-top: 1px solid #bfdbfe;
+    }
+    .memo-tag {
+      font-size: 0.76rem;
+      color: var(--sub);
+      background: #f3f4f6;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 4px;
+      font-weight: 500;
+    }
+    .save-note-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      color: #166534;
+      font-weight: 600;
+    }
 
     .empty-state {
       text-align: center;
@@ -158,28 +190,67 @@
       background: #fff;
       border-radius: 16px;
       width: 100%;
-      max-width: 640px;
+      max-width: 680px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 22px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.18);
     }
     .modal h2 { font-size: 1.15rem; margin-bottom: 16px; }
-    .form-section { margin-bottom: 18px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .form-section { margin-bottom: 18px; border-top: 1px solid var(--border); padding-top: 14px; }
     .form-section-header {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 8px; font-weight: 700; font-size: 0.92rem;
     }
-    .input-row { display: flex; gap: 8px; margin-bottom: 6px; }
+    .input-row { display: flex; gap: 6px; margin-bottom: 6px; }
     .input-row input {
       padding: 8px 10px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      min-width: 0;
     }
-    .input-row input:first-child { flex: 1.2; }
-    .input-row input:nth-child(2) { flex: 1; text-align: right; }
+    .input-row input.col-name { flex: 1.1; }
+    .input-row input.col-val { flex: 1; text-align: right; }
+    .input-row input.col-note { flex: 0.9; font-size: 0.82rem; color: var(--sub); }
     .input-row button { padding: 4px 10px; color: var(--sub); }
+
+    .salary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .salary-box label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+    .salary-box input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: right;
+    }
+    .live-calc-bar {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+    }
+    .live-calc-bar span b { color: var(--primary); font-size: 0.95rem; }
+
     textarea {
       width: 100%;
       padding: 10px 12px;
@@ -188,7 +259,7 @@
       font-family: inherit;
       font-size: 0.92rem;
       resize: vertical;
-      min-height: 68px;
+      min-height: 64px;
     }
     .modal-footer {
       display: flex; justify-content: flex-end; gap: 8px;
@@ -218,15 +289,13 @@
     <div id="emptyState" class="empty-state">
       <p style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">아직 기록된 자산 내역이 없습니다.</p>
       <p style="font-size:0.88rem; color:var(--sub); margin-bottom:18px;">
-        오른쪽 상단의 <b>[+ 새 날짜 기록]</b> 버튼을 눌러 첫 자산 현황을 입력해 보세요.<br/>
-        (입력한 계좌 목록은 다음 달 기록 시 자동으로 불러와져 숫자만 고치면 됩니다!)
+        오른쪽 상단의 <b>[+ 새 날짜 기록]</b> 버튼을 눌러 첫 자산 현황과 월급 차감 계획을 입력해 보세요.
       </p>
       <button class="primary" onclick="openModal(false)">+ 첫 자산 현황 입력하기</button>
     </div>
 
     <!-- 대시보드 본문 -->
     <div id="dashboard" style="display:none;">
-      <!-- 이슈 표시 영역 (내용이 있을 때만 표시됨) -->
       <div id="issueBox" class="issue-card" style="display:none;">
         <span class="issue-badge">* 이슈</span>
         <div id="issueContent" class="issue-text"></div>
@@ -280,8 +349,9 @@
           <table id="flexTable"></table>
         </div>
         <div class="card">
-          <div class="card-title">💳 월급 차감 / 지출 및 계획</div>
-          <table id="extraTable"></table>
+          <div class="card-title">💰 월급 차감 및 저축 계획</div>
+          <table id="salaryTable"></table>
+          <div id="saveNoteDisplay" class="save-note-box" style="display:none;"></div>
         </div>
       </div>
     </div>
@@ -325,12 +395,37 @@
         <div id="flexInputs"></div>
       </div>
 
+      <!-- 월급 차감 및 저축가능액 자동 계산 섹션 -->
       <div class="form-section">
         <div class="form-section-header">
-          <span>💳 월급 차감 / 카드 청구액 / 계획</span>
-          <button type="button" onclick="addRow('extraInputs', '', '', true)">+ 항목 추가</button>
+          <span>💰 월급 차감 목록 & 저축가능액 자동 계산</span>
+          <button type="button" onclick="addDeductionRow('', '', '')">+ 지출 항목 추가</button>
         </div>
-        <div id="extraInputs"></div>
+
+        <div class="salary-grid">
+          <div class="salary-box">
+            <label>월급 (수입)</label>
+            <input type="text" id="inputSalary" placeholder="0" oninput="formatMoneyInput(this); updateSalaryPreview();" />
+          </div>
+          <div class="salary-box">
+            <label>생활비 (예정액)</label>
+            <input type="text" id="inputLiving" placeholder="0" oninput="formatMoneyInput(this); updateSalaryPreview();" />
+          </div>
+        </div>
+
+        <div style="font-size:0.8rem; color:var(--sub); font-weight:600; margin-bottom:6px;">차감될 지출 항목 (항목명 / 금액 / 이체 메모)</div>
+        <div id="deductionInputs"></div>
+
+        <div class="live-calc-bar">
+          <span>지출 합계: <b id="previewDeductSum">0원</b></span>
+          <span>1차 차감 후 잔액: <b id="previewAfterDeduct">0원</b></span>
+          <span>최종 저축가능액: <b id="previewSaveable">0원</b></span>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label style="font-size:0.8rem; font-weight:700; color:var(--sub); display:block; margin-bottom:4px;">저축/투자 계획 메모</label>
+          <input type="text" id="inputSaveNote" placeholder="예: 나스닥, 에센피, 원큐, TDF 구입" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:0.88rem;" />
+        </div>
       </div>
 
       <div class="modal-footer">
@@ -363,11 +458,20 @@
         { name: "청주페이", val: 0 },
         { name: "광주365파킹통장", val: 0 }
       ],
-      extra: [
-        { name: "신한카드 청구액", val: "" },
-        { name: "삼성카드 청구액", val: "" },
-        { name: "생활비", val: "" }
-      ]
+      salaryPlan: {
+        salary: 0,
+        living: 0,
+        saveNote: "나스닥, 에센피, 원큐, TDF 구입",
+        deductions: [
+          { name: "신한", val: 0, note: "신한 이체" },
+          { name: "삼성", val: 0, note: "" },
+          { name: "대출", val: 0, note: "" },
+          { name: "넷플", val: 4250, note: "" },
+          { name: "보험", val: 0, note: "국민 이체" },
+          { name: "노조", val: 15000, note: "국민 이체" },
+          { name: "농협", val: 0, note: "농협 이체" }
+        ]
+      }
     };
 
     let records = [];
@@ -376,8 +480,14 @@
     let trendChart = null;
     let ratioChart = null;
 
-    const sum = arr => arr.reduce((acc, item) => acc + (Number(item.val) || 0), 0);
+    const sum = arr => (arr || []).reduce((acc, item) => acc + (Number(item.val) || 0), 0);
     const formatWon = num => (Number(num) || 0).toLocaleString("ko-KR") + "원";
+    const parseMoney = str => Number(String(str || "").replace(/[^0-9-]/g, "")) || 0;
+
+    function formatMoneyInput(el) {
+      const raw = el.value.replace(/[^0-9]/g, "");
+      el.value = raw ? Number(raw).toLocaleString("ko-KR") : "";
+    }
 
     function loadRecords() {
       try {
@@ -392,25 +502,54 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
     }
 
-    function addRow(containerId, name = "", val = "", isText = false) {
+    function addRow(containerId, name = "", val = "") {
       const container = document.getElementById(containerId);
       const div = document.createElement("div");
       div.className = "input-row";
-      const displayVal = isText ? val : (val !== "" && val !== 0 ? Number(val).toLocaleString("ko-KR") : (val === 0 ? "0" : ""));
+      const displayVal = (val !== "" && val !== 0) ? Number(val).toLocaleString("ko-KR") : (val === 0 ? "0" : "");
       div.innerHTML = `
-        <input type="text" placeholder="항목명 (예: 나무증권)" value="${name}" />
-        <input type="text" placeholder="${isText ? "금액 또는 메모" : "금액 (원)"}" value="${displayVal}"
-          ${!isText ? `oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/\\B(?=(\\d{3})+(?!\\d))/g,',')"` : ""} />
+        <input type="text" class="col-name" placeholder="항목명 (예: 나무증권)" value="${name}" />
+        <input type="text" class="col-val" placeholder="금액 (원)" value="${displayVal}" oninput="formatMoneyInput(this)" />
         <button type="button" onclick="this.parentElement.remove()">✕</button>
       `;
       container.appendChild(div);
+    }
+
+    function addDeductionRow(name = "", val = "", note = "") {
+      const container = document.getElementById("deductionInputs");
+      const div = document.createElement("div");
+      div.className = "input-row";
+      const displayVal = (val !== "" && val !== 0) ? Number(val).toLocaleString("ko-KR") : (val === 0 ? "0" : "");
+      div.innerHTML = `
+        <input type="text" class="col-name" placeholder="지출명 (예: 대출)" value="${name}" />
+        <input type="text" class="col-val" placeholder="금액 (원)" value="${displayVal}" oninput="formatMoneyInput(this); updateSalaryPreview();" />
+        <input type="text" class="col-note" placeholder="메모 (예: 신한 이체)" value="${note}" />
+        <button type="button" onclick="this.parentElement.remove(); updateSalaryPreview();">✕</button>
+      `;
+      container.appendChild(div);
+      updateSalaryPreview();
+    }
+
+    function updateSalaryPreview() {
+      const salary = parseMoney(document.getElementById("inputSalary").value);
+      const living = parseMoney(document.getElementById("inputLiving").value);
+      let deductSum = 0;
+      document.querySelectorAll("#deductionInputs .input-row").forEach(row => {
+        deductSum += parseMoney(row.querySelector(".col-val").value);
+      });
+      const afterDeduct = salary - deductSum;
+      const saveable = afterDeduct - living;
+
+      document.getElementById("previewDeductSum").textContent = formatWon(deductSum);
+      document.getElementById("previewAfterDeduct").textContent = formatWon(afterDeduct);
+      document.getElementById("previewSaveable").textContent = formatWon(saveable);
     }
 
     function openModal(edit) {
       isEditMode = edit;
       document.getElementById("modalTitle").textContent = edit ? "자산 기록 수정" : "새 날짜 자산 기록";
 
-      ["depositInputs", "investInputs", "flexInputs", "extraInputs"].forEach(id => {
+      ["depositInputs", "investInputs", "flexInputs", "deductionInputs"].forEach(id => {
         document.getElementById(id).innerHTML = "";
       });
 
@@ -423,14 +562,21 @@
         baseData = records.length > 0 ? records[records.length - 1] : DEFAULT_TEMPLATE;
         const today = new Date();
         document.getElementById("inputDate").value = `${today.getMonth() + 1}/${today.getDate()}`;
-        // 새 날짜를 기록할 때는 이슈 칸은 깔끔하게 비워둠
         document.getElementById("inputIssue").value = "";
       }
 
-      baseData.deposit.forEach(item => addRow("depositInputs", item.name, item.val, false));
-      baseData.invest.forEach(item => addRow("investInputs", item.name, item.val, false));
-      baseData.flex.forEach(item => addRow("flexInputs", item.name, item.val, false));
-      baseData.extra.forEach(item => addRow("extraInputs", item.name, item.val, true));
+      (baseData.deposit || []).forEach(item => addRow("depositInputs", item.name, item.val));
+      (baseData.invest || []).forEach(item => addRow("investInputs", item.name, item.val));
+      (baseData.flex || []).forEach(item => addRow("flexInputs", item.name, item.val));
+
+      // 월급 차감 계획 불러오기 (기존 데이터 호환 포함)
+      const sp = baseData.salaryPlan || DEFAULT_TEMPLATE.salaryPlan;
+      document.getElementById("inputSalary").value = sp.salary ? Number(sp.salary).toLocaleString("ko-KR") : "";
+      document.getElementById("inputLiving").value = sp.living ? Number(sp.living).toLocaleString("ko-KR") : "";
+      document.getElementById("inputSaveNote").value = sp.saveNote || "";
+
+      (sp.deductions || []).forEach(item => addDeductionRow(item.name, item.val, item.note || ""));
+      updateSalaryPreview();
 
       document.getElementById("modalBackdrop").classList.add("open");
     }
@@ -439,20 +585,23 @@
       document.getElementById("modalBackdrop").classList.remove("open");
     }
 
-    function collectRows(containerId, isText = false) {
-      const rows = document.querySelectorAll(`#${containerId} .input-row`);
+    function collectRows(containerId) {
       const list = [];
-      rows.forEach(row => {
-        const inputs = row.querySelectorAll("input");
-        const name = inputs[0].value.trim();
-        const rawVal = inputs[1].value.trim();
-        if (!name) return;
-        if (isText) {
-          list.push({ name, val: rawVal });
-        } else {
-          const num = Number(rawVal.replace(/,/g, "")) || 0;
-          list.push({ name, val: num });
-        }
+      document.querySelectorAll(`#${containerId} .input-row`).forEach(row => {
+        const name = row.querySelector(".col-name").value.trim();
+        const val = parseMoney(row.querySelector(".col-val").value);
+        if (name) list.push({ name, val });
+      });
+      return list;
+    }
+
+    function collectDeductions() {
+      const list = [];
+      document.querySelectorAll("#deductionInputs .input-row").forEach(row => {
+        const name = row.querySelector(".col-name").value.trim();
+        const val = parseMoney(row.querySelector(".col-val").value);
+        const note = row.querySelector(".col-note").value.trim();
+        if (name) list.push({ name, val, note });
       });
       return list;
     }
@@ -466,10 +615,15 @@
       const newObj = {
         date,
         issue: document.getElementById("inputIssue").value.trim(),
-        deposit: collectRows("depositInputs", false),
-        invest: collectRows("investInputs", false),
-        flex: collectRows("flexInputs", false),
-        extra: collectRows("extraInputs", true)
+        deposit: collectRows("depositInputs"),
+        invest: collectRows("investInputs"),
+        flex: collectRows("flexInputs"),
+        salaryPlan: {
+          salary: parseMoney(document.getElementById("inputSalary").value),
+          living: parseMoney(document.getElementById("inputLiving").value),
+          saveNote: document.getElementById("inputSaveNote").value.trim(),
+          deductions: collectDeductions()
+        }
       };
 
       if (isEditMode) {
@@ -547,7 +701,7 @@
       }
     }
 
-    function renderTable(tableId, items, isText = false) {
+    function renderTable(tableId, items) {
       const table = document.getElementById(tableId);
       if (!items || !items.length) {
         table.innerHTML = `<tr><td style="color:var(--sub)">기록된 내역이 없습니다.</td><td></td></tr>`;
@@ -556,9 +710,69 @@
       table.innerHTML = items.map(item => `
         <tr>
           <td>${item.name}</td>
-          <td>${isText ? (item.val || "-") : formatWon(item.val)}</td>
+          <td>${formatWon(item.val)}</td>
         </tr>
       `).join("");
+    }
+
+    function renderSalaryCard(curr) {
+      const table = document.getElementById("salaryTable");
+      const noteBox = document.getElementById("saveNoteDisplay");
+      const sp = curr.salaryPlan;
+
+      if (!sp || (!sp.salary && (!sp.deductions || !sp.deductions.length))) {
+        table.innerHTML = `<tr><td style="color:var(--sub)">[수정] 버튼을 눌러 월급과 지출 항목을 입력해 보세요.</td><td></td></tr>`;
+        noteBox.style.display = "none";
+        return;
+      }
+
+      const deductSum = sum(sp.deductions);
+      const afterDeduct = (Number(sp.salary) || 0) - deductSum;
+      const saveable = afterDeduct - (Number(sp.living) || 0);
+
+      let html = `
+        <tr class="subtotal">
+          <td>월급 (수입)</td>
+          <td>${formatWon(sp.salary)}</td>
+        </tr>
+      `;
+
+      (sp.deductions || []).forEach(d => {
+        html += `
+          <tr>
+            <td>- ${d.name}${d.note ? `<span class="memo-tag">${d.note}</span>` : ""}</td>
+            <td>${formatWon(d.val)}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+        <tr class="subtotal">
+          <td>지출 합계</td>
+          <td style="color:var(--up)">-${formatWon(deductSum)}</td>
+        </tr>
+        <tr class="subtotal">
+          <td>1차 차감 후 잔액</td>
+          <td>${formatWon(afterDeduct)}</td>
+        </tr>
+        <tr>
+          <td>- 생활비</td>
+          <td>${formatWon(sp.living)}</td>
+        </tr>
+        <tr class="highlight-save">
+          <td>✨ 최종 저축가능액</td>
+          <td>${formatWon(saveable)}</td>
+        </tr>
+      `;
+
+      table.innerHTML = html;
+
+      if (sp.saveNote && sp.saveNote.trim() !== "") {
+        noteBox.style.display = "block";
+        noteBox.textContent = `📌 투자/저축 계획: ${sp.saveNote}`;
+      } else {
+        noteBox.style.display = "none";
+      }
     }
 
     function renderApp() {
@@ -590,7 +804,6 @@
       const curr = snapshots[currentIdx];
       const prev = currentIdx > 0 ? snapshots[currentIdx - 1] : null;
 
-      // 이슈 배너 표시 제어
       const issueBox = document.getElementById("issueBox");
       if (curr.issue && curr.issue.trim() !== "") {
         issueBox.style.display = "flex";
@@ -609,10 +822,10 @@
       renderDiff("investDiff", curr.investSum, prev?.investSum);
       renderDiff("flexDiff", curr.flexSum, prev?.flexSum);
 
-      renderTable("depositTable", curr.deposit, false);
-      renderTable("investTable", curr.invest, false);
-      renderTable("flexTable", curr.flex, false);
-      renderTable("extraTable", curr.extra, true);
+      renderTable("depositTable", curr.deposit);
+      renderTable("investTable", curr.invest);
+      renderTable("flexTable", curr.flex);
+      renderSalaryCard(curr);
 
       if (trendChart) trendChart.destroy();
       trendChart = new Chart(document.getElementById("trendChart"), {
