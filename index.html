@@ -143,7 +143,7 @@
     @media (max-width: 720px) {
       .charts-grid { grid-template-columns: 1fr; }
     }
-    .chart-box { position: relative; height: 240px; width: 100%; margin-top: 10px; }
+    .chart-box { position: relative; height: 250px; width: 100%; margin-top: 10px; }
 
     .details-grid {
       display: grid;
@@ -1025,6 +1025,33 @@
       }
     }
 
+    const doughnutPercentPlugin = {
+      id: "doughnutPercentPlugin",
+      afterDatasetsDraw(chart) {
+        const { ctx, data } = chart;
+        const dataset = data.datasets[0];
+        const total = dataset.data.reduce((a, b) => a + (Number(b) || 0), 0);
+        if (!total) return;
+
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        meta.data.forEach((arc, index) => {
+          const val = Number(dataset.data[index]) || 0;
+          const pct = (val / total) * 100;
+          if (pct >= 6) {
+            const pos = arc.tooltipPosition();
+            ctx.fillText(`${pct.toFixed(1)}%`, pos.x, pos.y);
+          }
+        });
+        ctx.restore();
+      }
+    };
+
     function renderApp() {
       const hasData = records.length > 0;
       document.getElementById("emptyState").style.display = hasData ? "none" : "block";
@@ -1116,21 +1143,48 @@
           }
         });
 
+        const ratioValues = [curr.depositSum, curr.investSum, curr.flexSum];
+        const ratioTotal = ratioValues.reduce((a, b) => a + b, 0);
+        const ratioNames = ["예금성", "투자성", "활용성(변동)"];
+        const ratioLabelsWithPct = ratioNames.map((name, i) => {
+          const pct = ratioTotal > 0 ? ((ratioValues[i] / ratioTotal) * 100).toFixed(1) : "0.0";
+          return `${name} (${pct}%)`;
+        });
+
         if (ratioChart) ratioChart.destroy();
         ratioChart = new Chart(document.getElementById("ratioChart"), {
           type: "doughnut",
           data: {
-            labels: ["예금성", "투자성", "활용성(변동)"],
+            labels: ratioLabelsWithPct,
             datasets: [{
-              data: [curr.depositSum, curr.investSum, curr.flexSum],
+              data: ratioValues,
               backgroundColor: ["#10b981", "#6366f1", "#f59e0b"],
               borderWidth: 0
             }]
           },
+          plugins: [doughnutPercentPlugin],
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: "bottom" } }
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  boxWidth: 12,
+                  padding: 12,
+                  font: { size: 12, weight: "600" }
+                }
+              },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const val = Number(ctx.raw) || 0;
+                    const pct = ratioTotal > 0 ? ((val / ratioTotal) * 100).toFixed(1) : "0.0";
+                    return ` ${ratioNames[ctx.dataIndex]}: ${val.toLocaleString("ko-KR")}원 (${pct}%)`;
+                  }
+                }
+              }
+            }
           }
         });
       }
