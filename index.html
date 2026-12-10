@@ -292,7 +292,7 @@
     <p style="font-size:0.9rem; color:var(--sub); margin-bottom:20px;">
       나만의 전용 비밀번호를 입력하면<br/>PC와 스마트폰 데이터가 실시간 동기화됩니다.
     </p>
-    <input type="password" id="pinInput" placeholder="비밀번호 입력 (예: 0310)" onkeyup="if(event.key==='Enter') unlockDashboard()" />
+    <input type="password" id="pinInput" placeholder="비밀번호 입력" onkeyup="if(event.key==='Enter') unlockDashboard()" />
     <button class="primary" style="width:100%; padding:12px; font-size:1rem;" onclick="unlockDashboard()">
       열기
     </button>
@@ -466,7 +466,6 @@
   <script>
     const PROJECT_ID = "my-asset-7aa90";
     const API_KEY = "AIzaSyCtvuOFfVO9DbHgNiIwBncsDNG4lqHYCZQ";
-    const LOCAL_STORAGE_KEY = "my_private_asset_records_v1";
     const SESSION_PIN_KEY = "my_private_asset_pin_hash";
 
     const DEFAULT_TEMPLATE = {
@@ -547,6 +546,7 @@
     function lockDashboard() {
       sessionStorage.removeItem(SESSION_PIN_KEY);
       currentVaultId = "";
+      records = [];
       document.getElementById("pinInput").value = "";
       document.getElementById("appScreen").style.display = "none";
       document.getElementById("loginScreen").style.display = "block";
@@ -557,9 +557,6 @@
       statusEl.textContent = "⏳ 클라우드 데이터 확인 중...";
       statusEl.style.color = "var(--primary)";
 
-      const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
-      const localRecords = localRaw ? JSON.parse(localRaw) : [];
-
       try {
         const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/private_assets/${currentVaultId}?key=${API_KEY}`;
         const res = await fetch(url);
@@ -568,33 +565,26 @@
           const jsonStr = data.fields?.payload?.stringValue;
           if (jsonStr) {
             records = JSON.parse(jsonStr);
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
             statusEl.textContent = "☁️ 모든 기기와 실시간 동기화됨";
             statusEl.style.color = "var(--deposit)";
             renderApp();
             return;
           }
         }
-        if (localRecords.length > 0) {
-          records = localRecords;
-          await syncToCloud();
-        } else {
-          records = [];
-          statusEl.textContent = "☁️ 새 금고 연결됨 (데이터를 입력해 주세요)";
-          statusEl.style.color = "var(--deposit)";
-          renderApp();
-        }
+        records = [];
+        statusEl.textContent = "☁️ 새 금고 연결됨 (데이터를 입력해 주세요)";
+        statusEl.style.color = "var(--deposit)";
+        renderApp();
       } catch (e) {
-        records = localRecords;
-        statusEl.textContent = "⚠️ 오프라인 모드 (현재 기기 임시 저장)";
-        statusEl.style.color = "var(--flex)";
+        records = [];
+        statusEl.textContent = "⚠️ 네트워크 연결을 확인해 주세요";
+        statusEl.style.color = "var(--danger)";
         renderApp();
       }
     }
 
     async function syncToCloud() {
       const statusEl = document.getElementById("syncStatus");
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
       renderApp();
 
       if (!currentVaultId) return;
