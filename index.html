@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 자산현황 대시보드</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --sub: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --deposit: #10b981;
+      --invest: #6366f1;
+      --flex: #f59e0b;
+      --up: #ef4444;
+      --down: #3b82f6;
+      --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 60px;
+    }
+    .container { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.4rem; font-weight: 700; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, button {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.primary:hover { opacity: 0.92; }
+    button.danger { color: var(--danger); border-color: #fecaca; }
+    button:hover { background: #f9fafb; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 0.85rem;
+      color: var(--sub);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .amount { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.5px; }
+    .diff { font-size: 0.82rem; margin-top: 4px; font-weight: 600; }
+    .diff.up { color: var(--up); }
+    .diff.down { color: var(--down); }
+    .diff.neutral { color: var(--sub); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 720px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .chart-box { position: relative; height: 240px; width: 100%; margin-top: 10px; }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    td { padding: 8px 4px; border-bottom: 1px solid #f3f4f6; }
+    td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* 모달(입력 창) 스타일 */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.18);
+    }
+    .modal h2 { font-size: 1.15rem; margin-bottom: 16px; }
+    .form-section { margin-bottom: 18px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .form-section-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; font-weight: 700; font-size: 0.92rem;
+    }
+    .input-row { display: flex; gap: 8px; margin-bottom: 6px; }
+    .input-row input {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .input-row input:first-child { flex: 1.2; }
+    .input-row input:nth-child(2) { flex: 1; text-align: right; }
+    .input-row button { padding: 4px 10px; color: var(--sub); }
+    .modal-footer {
+      display: flex; justify-content: flex-end; gap: 8px;
+      margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>📊 나의 자산현황</h1>
+        <p style="font-size:0.8rem; color:var(--sub); margin-top:2px;">🔒 모든 데이터는 현재 기기(브라우저)에만 저장됩니다</p>
+      </div>
+      <div class="toolbar">
+        <select id="dateSelect" style="display:none;"></select>
+        <button class="primary" onclick="openModal(false)">+ 새 날짜 기록</button>
+        <button id="editBtn" onclick="openModal(true)" style="display:none;">수정</button>
+        <button id="deleteBtn" class="danger" onclick="deleteCurrent()" style="display:none;">삭제</button>
+        <button onclick="exportBackup()">백업 저장</button>
+        <button onclick="document.getElementById('importFile').click()">불러오기</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </div>
+    </header>
+
+    <!-- 데이터 없을 때 첫 화면 -->
+    <div id="emptyState" class="empty-state">
+      <p style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">아직 기록된 자산 내역이 없습니다.</p>
+      <p style="font-size:0.88rem; color:var(--sub); margin-bottom:18px;">
+        오른쪽 상단의 <b>[+ 새 날짜 기록]</b> 버튼을 눌러 첫 자산 현황을 입력해 보세요.<br/>
+        (입력한 계좌 목록은 다음 달 기록 시 자동으로 불러와져 숫자만 고치면 됩니다!)
+      </p>
+      <button class="primary" onclick="openModal(false)">+ 첫 자산 현황 입력하기</button>
+    </div>
+
+    <!-- 대시보드 본문 -->
+    <div id="dashboard" style="display:none;">
+      <div class="summary-grid">
+        <div class="card">
+          <div class="card-title">총 자산</div>
+          <div class="amount" id="totalAmount">-</div>
+          <div class="diff" id="totalDiff">-</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:var(--deposit)"></span>예금성 자산</div>
+          <div class="amount" id="depositAmount">-</div>
+          <div class="diff" id="depositDiff">-</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:var(--invest)"></span>투자성 자산</div>
+          <div class="amount" id="investAmount">-</div>
+          <div class="diff" id="investDiff">-</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:var(--flex)"></span>활용성(변동)</div>
+          <div class="amount" id="flexAmount">-</div>
+          <div class="diff" id="flexDiff">-</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-title">날짜별 총 자산 추이</div>
+          <div class="chart-box"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title">선택 기준일 자산 비중</div>
+          <div class="chart-box"><canvas id="ratioChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="details-grid">
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:var(--deposit)"></span>예금성 세부 내역</div>
+          <table id="depositTable"></table>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:var(--invest)"></span>투자성 세부 내역</div>
+          <table id="investTable"></table>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot" style="background:var(--flex)"></span>활용성(변동) 세부 내역</div>
+          <table id="flexTable"></table>
+        </div>
+        <div class="card">
+          <div class="card-title">💳 월급 차감 / 지출 및 계획</div>
+          <table id="extraTable"></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 입력/수정 모달 -->
+  <div id="modalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="modalTitle">새 날짜 자산 기록</h2>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">기준 날짜 (예: 12/17 또는 2026-12-17)</label>
+        <input type="text" id="inputDate" placeholder="예: 12/17" style="width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.95rem;" />
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">
+          <span>🟢 예금성 자산 (숫자만 입력)</span>
+          <button type="button" onclick="addRow('depositInputs', '', '')">+ 항목 추가</button>
+        </div>
+        <div id="depositInputs"></div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">
+          <span>🟣 투자성 자산 (숫자만 입력)</span>
+          <button type="button" onclick="addRow('investInputs', '', '')">+ 항목 추가</button>
+        </div>
+        <div id="investInputs"></div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">
+          <span>🟠 활용성(변동) 자산 (숫자만 입력)</span>
+          <button type="button" onclick="addRow('flexInputs', '', '')">+ 항목 추가</button>
+        </div>
+        <div id="flexInputs"></div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-header">
+          <span>💳 월급 차감 / 카드 청구액 / 메모</span>
+          <button type="button" onclick="addRow('extraInputs', '', '', true)">+ 항목 추가</button>
+        </div>
+        <div id="extraInputs"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal()">취소</button>
+        <button type="button" class="primary" onclick="saveRecord()">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "my_private_asset_records_v1";
+
+    // 처음 시작할 때 기본 틀로 보여줄 계좌 이름만 세팅 (금액은 모두 0원, 외부 노출 없음)
+    const DEFAULT_TEMPLATE = {
+      deposit: [
+        { name: "OK짠테크통장2", val: 0 },
+        { name: "SBI생활파킹통장", val: 0 },
+        { name: "DB행복파킹통장", val: 0 },
+        { name: "주택청약종합저축", val: 0 }
+      ],
+      invest: [
+        { name: "나무증권", val: 0 },
+        { name: "ISA(미래에셋)", val: 0 },
+        { name: "연금저축(미래에셋)", val: 0 }
+      ],
+      flex: [
+        { name: "국민은행", val: 0 },
+        { name: "신한은행", val: 0 },
+        { name: "새마을금고", val: 0 },
+        { name: "청주페이", val: 0 },
+        { name: "광주365파킹통장", val: 0 }
+      ],
+      extra: [
+        { name: "신한카드 청구액", val: "" },
+        { name: "삼성카드 청구액", val: "" },
+        { name: "생활비", val: "" }
+      ]
+    };
+
+    let records = [];
+    let currentIdx = 0;
+    let isEditMode = false;
+    let trendChart = null;
+    let ratioChart = null;
+
+    const sum = arr => arr.reduce((acc, item) => acc + (Number(item.val) || 0), 0);
+    const formatWon = num => (Number(num) || 0).toLocaleString("ko-KR") + "원";
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        records = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function addRow(containerId, name = "", val = "", isText = false) {
+      const container = document.getElementById(containerId);
+      const div = document.createElement("div");
+      div.className = "input-row";
+      const displayVal = isText ? val : (val !== "" && val !== 0 ? Number(val).toLocaleString("ko-KR") : (val === 0 ? "0" : ""));
+      div.innerHTML = `
+        <input type="text" placeholder="항목명 (예: 나무증권)" value="${name}" />
+        <input type="text" placeholder="${isText ? "금액 또는 메모" : "금액 (원)"}" value="${displayVal}"
+          ${!isText ? `oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/\\B(?=(\\d{3})+(?!\\d))/g,',')"` : ""} />
+        <button type="button" onclick="this.parentElement.remove()">✕</button>
+      `;
+      container.appendChild(div);
+    }
+
+    function openModal(edit) {
+      isEditMode = edit;
+      document.getElementById("modalTitle").textContent = edit ? "자산 기록 수정" : "새 날짜 자산 기록";
+
+      ["depositInputs", "investInputs", "flexInputs", "extraInputs"].forEach(id => {
+        document.getElementById(id).innerHTML = "";
+      });
+
+      let baseData;
+      if (edit && records[currentIdx]) {
+        baseData = records[currentIdx];
+        document.getElementById("inputDate").value = baseData.date;
+      } else {
+        // 새 기록 시 직전 기록이 있으면 계좌 목록과 금액을 그대로 복사해서 불러옴 (수정하기 편하도록!)
+        baseData = records.length > 0 ? records[records.length - 1] : DEFAULT_TEMPLATE;
+        const today = new Date();
+        document.getElementById("inputDate").value = `${today.getMonth() + 1}/${today.getDate()}`;
+      }
+
+      baseData.deposit.forEach(item => addRow("depositInputs", item.name, item.val, false));
+      baseData.invest.forEach(item => addRow("investInputs", item.name, item.val, false));
+      baseData.flex.forEach(item => addRow("flexInputs", item.name, item.val, false));
+      baseData.extra.forEach(item => addRow("extraInputs", item.name, item.val, true));
+
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function collectRows(containerId, isText = false) {
+      const rows = document.querySelectorAll(`#${containerId} .input-row`);
+      const list = [];
+      rows.forEach(row => {
+        const inputs = row.querySelectorAll("input");
+        const name = inputs[0].value.trim();
+        const rawVal = inputs[1].value.trim();
+        if (!name) return;
+        if (isText) {
+          list.push({ name, val: rawVal });
+        } else {
+          const num = Number(rawVal.replace(/,/g, "")) || 0;
+          list.push({ name, val: num });
+        }
+      });
+      return list;
+    }
+
+    function saveRecord() {
+      const date = document.getElementById("inputDate").value.trim();
+      if (!date) {
+        alert("기준 날짜를 입력해 주세요. (예: 12/17)");
+        return;
+      }
+      const newObj = {
+        date,
+        deposit: collectRows("depositInputs", false),
+        invest: collectRows("investInputs", false),
+        flex: collectRows("flexInputs", false),
+        extra: collectRows("extraInputs", true)
+      };
+
+      if (isEditMode) {
+        records[currentIdx] = newObj;
+      } else {
+        records.push(newObj);
+        currentIdx = records.length - 1;
+      }
+
+      saveToStorage();
+      closeModal();
+      renderApp();
+    }
+
+    function deleteCurrent() {
+      if (!records[currentIdx]) return;
+      if (!confirm(`'${records[currentIdx].date}' 기록을 삭제할까요?`)) return;
+      records.splice(currentIdx, 1);
+      currentIdx = Math.max(0, records.length - 1);
+      saveToStorage();
+      renderApp();
+    }
+
+    function exportBackup() {
+      if (!records.length) {
+        alert("저장할 기록이 없습니다.");
+        return;
+      }
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `자산현황_백업_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          records = parsed;
+          currentIdx = records.length - 1;
+          saveToStorage();
+          renderApp();
+          alert("백업 데이터를 성공적으로 불러왔습니다.");
+        } catch {
+          alert("올바른 백업 파일(.json)이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function renderDiff(elId, curr, prev) {
+      const el = document.getElementById(elId);
+      if (prev === null || prev === undefined) {
+        el.textContent = "첫 기록 기준일";
+        el.className = "diff neutral";
+        return;
+      }
+      const diff = curr - prev;
+      const pct = prev !== 0 ? ((diff / prev) * 100).toFixed(2) : "0.00";
+      if (diff > 0) {
+        el.textContent = `▲ +${diff.toLocaleString()}원 (+${pct}%)`;
+        el.className = "diff up";
+      } else if (diff < 0) {
+        el.textContent = `▼ ${diff.toLocaleString()}원 (${pct}%)`;
+        el.className = "diff down";
+      } else {
+        el.textContent = `변동 없음 (0%)`;
+        el.className = "diff neutral";
+      }
+    }
+
+    function renderTable(tableId, items, isText = false) {
+      const table = document.getElementById(tableId);
+      if (!items || !items.length) {
+        table.innerHTML = `<tr><td style="color:var(--sub)">기록된 내역이 없습니다.</td><td></td></tr>`;
+        return;
+      }
+      table.innerHTML = items.map(item => `
+        <tr>
+          <td>${item.name}</td>
+          <td>${isText ? (item.val || "-") : formatWon(item.val)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderApp() {
+      const hasData = records.length > 0;
+      document.getElementById("emptyState").style.display = hasData ? "none" : "block";
+      document.getElementById("dashboard").style.display = hasData ? "block" : "none";
+      document.getElementById("dateSelect").style.display = hasData ? "inline-block" : "none";
+      document.getElementById("editBtn").style.display = hasData ? "inline-block" : "none";
+      document.getElementById("deleteBtn").style.display = hasData ? "inline-block" : "none";
+
+      if (!hasData) return;
+
+      const snapshots = records.map(d => {
+        const depositSum = sum(d.deposit);
+        const investSum = sum(d.invest);
+        const flexSum = sum(d.flex);
+        return { ...d, depositSum, investSum, flexSum, total: depositSum + investSum + flexSum };
+      });
+
+      const select = document.getElementById("dateSelect");
+      select.innerHTML = snapshots.map((s, idx) => `<option value="${idx}">${s.date} 기준</option>`).join("");
+      if (currentIdx >= snapshots.length) currentIdx = snapshots.length - 1;
+      select.value = currentIdx;
+      select.onchange = e => {
+        currentIdx = Number(e.target.value);
+        renderApp();
+      };
+
+      const curr = snapshots[currentIdx];
+      const prev = currentIdx > 0 ? snapshots[currentIdx - 1] : null;
+
+      document.getElementById("totalAmount").textContent = formatWon(curr.total);
+      document.getElementById("depositAmount").textContent = formatWon(curr.depositSum);
+      document.getElementById("investAmount").textContent = formatWon(curr.investSum);
+      document.getElementById("flexAmount").textContent = formatWon(curr.flexSum);
+
+      renderDiff("totalDiff", curr.total, prev?.total);
+      renderDiff("depositDiff", curr.depositSum, prev?.depositSum);
+      renderDiff("investDiff", curr.investSum, prev?.investSum);
+      renderDiff("flexDiff", curr.flexSum, prev?.flexSum);
+
+      renderTable("depositTable", curr.deposit, false);
+      renderTable("investTable", curr.invest, false);
+      renderTable("flexTable", curr.flex, false);
+      renderTable("extraTable", curr.extra, true);
+
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+          labels: snapshots.map(s => s.date),
+          datasets: [
+            {
+              label: "총 자산",
+              data: snapshots.map(s => s.total),
+              borderColor: "#2563eb",
+              backgroundColor: "rgba(37, 99, 235, 0.1)",
+              fill: true,
+              tension: 0.3
+            },
+            {
+              label: "예금성",
+              data: snapshots.map(s => s.depositSum),
+              borderColor: "#10b981",
+              tension: 0.3
+            },
+            {
+              label: "투자성",
+              data: snapshots.map(s => s.investSum),
+              borderColor: "#6366f1",
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } },
+          scales: {
+            y: { ticks: { callback: v => (v / 10000).toLocaleString() + "만" } }
+          }
+        }
+      });
+
+      if (ratioChart) ratioChart.destroy();
+      ratioChart = new Chart(document.getElementById("ratioChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["예금성", "투자성", "활용성(변동)"],
+          datasets: [{
+            data: [curr.depositSum, curr.investSum, curr.flexSum],
+            backgroundColor: ["#10b981", "#6366f1", "#f59e0b"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom" } }
+        }
+      });
+    }
+
+    loadRecords();
+    renderApp();
+  </script>
+</body>
+</html>
