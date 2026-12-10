@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>나의 자산현황 대시보드</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -57,7 +57,7 @@
     button:hover { background: #f9fafb; }
 
     .login-box {
-      max-width: 420px;
+      max-width: 400px;
       margin: 80px auto;
       background: var(--card);
       border-radius: 16px;
@@ -65,6 +65,16 @@
       text-align: center;
       border: 1px solid var(--border);
       box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    }
+    .login-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.05rem;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: 2px;
     }
 
     .issue-card {
@@ -278,21 +288,22 @@
 </head>
 <body>
   <div id="loginScreen" class="login-box">
-    <h2 style="margin-bottom:8px;">📊 나의 자산현황</h2>
-    <p style="font-size:0.9rem; color:var(--sub); margin-bottom:24px;">
-      PC와 스마트폰 실시간 동기화를 위해<br/>허용된 Google 계정으로 로그인해 주세요.
+    <h2 style="margin-bottom:8px;">🔒 나의 자산현황</h2>
+    <p style="font-size:0.9rem; color:var(--sub); margin-bottom:20px;">
+      나만의 전용 비밀번호를 입력하면<br/>PC와 스마트폰 데이터가 실시간 동기화됩니다.
     </p>
-    <button class="primary" style="width:100%; padding:12px; font-size:1rem;" onclick="signInWithGoogle()">
-      Google 계정으로 로그인
+    <input type="password" id="pinInput" placeholder="비밀번호 입력 (예: 0310)" onkeyup="if(event.key==='Enter') unlockDashboard()" />
+    <button class="primary" style="width:100%; padding:12px; font-size:1rem;" onclick="unlockDashboard()">
+      열기
     </button>
-    <p id="loginError" style="color:var(--danger); font-size:0.84rem; margin-top:14px;"></p>
+    <p id="loginError" style="color:var(--danger); font-size:0.84rem; margin-top:12px;"></p>
   </div>
 
   <div id="appScreen" class="container" style="display:none;">
     <header>
       <div>
         <h1>📊 나의 자산현황</h1>
-        <p id="syncStatus" style="font-size:0.8rem; color:var(--deposit); font-weight:600; margin-top:2px;">☁️ 클라우드 동기화 연결됨</p>
+        <p id="syncStatus" style="font-size:0.8rem; color:var(--deposit); font-weight:600; margin-top:2px;">☁️ 실시간 동기화 연결 중...</p>
       </div>
       <div class="toolbar">
         <select id="dateSelect" style="display:none;"></select>
@@ -301,7 +312,7 @@
         <button id="deleteBtn" class="danger" onclick="deleteCurrent()" style="display:none;">삭제</button>
         <button onclick="exportBackup()">백업 저장</button>
         <button onclick="document.getElementById('importFile').click()">불러오기</button>
-        <button onclick="signOutUser()" style="color:var(--sub);">로그아웃</button>
+        <button onclick="lockDashboard()" style="color:var(--sub);">잠금</button>
         <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
       </div>
     </header>
@@ -309,7 +320,7 @@
     <div id="emptyState" class="empty-state">
       <p style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">아직 기록된 자산 내역이 없습니다.</p>
       <p style="font-size:0.88rem; color:var(--sub); margin-bottom:18px;">
-        오른쪽 상단의 <b>[+ 새 날짜 기록]</b> 버튼을 눌러 첫 자산 현황과 월급 차감 계획을 입력해 보세요.
+        오른쪽 상단의 <b>[+ 새 날짜 기록]</b> 또는 기존 백업 파일이 있다면 <b>[불러오기]</b>를 눌러주세요.
       </p>
       <button class="primary" onclick="openModal(false)">+ 첫 자산 현황 입력하기</button>
     </div>
@@ -452,28 +463,11 @@
     </div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCtvuOFfVO9DbHgNiIwBncsDNG4lqHYCZQ",
-      authDomain: "my-asset-7aa90.firebaseapp.com",
-      projectId: "my-asset-7aa90",
-      storageBucket: "my-asset-7aa90.firebasestorage.app",
-      messagingSenderId: "197285389124",
-      appId: "1:197285389124:web:90477a0ee606e848786d11"
-    };
-
-    // ※ 다른 구글 계정으로 Firebase를 만드셨다면 아래 이메일만 그 계정으로 수정하세요.
-    const ALLOWED_EMAIL = "banyerimi@gmail.com";
+  <script>
+    const PROJECT_ID = "my-asset-7aa90";
+    const API_KEY = "AIzaSyCtvuOFfVO9DbHgNiIwBncsDNG4lqHYCZQ";
     const LOCAL_STORAGE_KEY = "my_private_asset_records_v1";
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
+    const SESSION_PIN_KEY = "my_private_asset_pin_hash";
 
     const DEFAULT_TEMPLATE = {
       issue: "",
@@ -511,8 +505,7 @@
       }
     };
 
-    let currentUser = null;
-    let unsubscribeSnapshot = null;
+    let currentVaultId = "";
     let records = [];
     let currentIdx = 0;
     let isEditMode = false;
@@ -523,77 +516,113 @@
     const formatWon = num => (Number(num) || 0).toLocaleString("ko-KR") + "원";
     const parseMoney = str => Number(String(str || "").replace(/[^0-9-]/g, "")) || 0;
 
-    window.formatMoneyInput = function(el) {
+    function formatMoneyInput(el) {
       const raw = el.value.replace(/[^0-9]/g, "");
       el.value = raw ? Number(raw).toLocaleString("ko-KR") : "";
-    };
-
-    window.signInWithGoogle = async function() {
-      document.getElementById("loginError").textContent = "";
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        document.getElementById("loginError").textContent = "로그인 실패: " + err.message;
-      }
-    };
-
-    window.signOutUser = async function() {
-      if (unsubscribeSnapshot) unsubscribeSnapshot();
-      await signOut(auth);
-    };
-
-    onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        currentUser = null;
-        document.getElementById("loginScreen").style.display = "block";
-        document.getElementById("appScreen").style.display = "none";
-        return;
-      }
-
-      if (user.email !== ALLOWED_EMAIL) {
-        await signOut(auth);
-        document.getElementById("loginError").textContent = "접근 권한이 없는 계정입니다: " + user.email;
-        return;
-      }
-
-      currentUser = user;
-      document.getElementById("loginScreen").style.display = "none";
-      document.getElementById("appScreen").style.display = "block";
-
-      const userDocRef = doc(db, "users", user.uid, "data", "assetRecords");
-
-      unsubscribeSnapshot = onSnapshot(userDocRef, async (docSnap) => {
-        if (docSnap.exists()) {
-          records = docSnap.data().records || [];
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
-          renderApp();
-        } else {
-          const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
-          const localRecords = localRaw ? JSON.parse(localRaw) : [];
-          if (localRecords.length > 0) {
-            records = localRecords;
-            await syncToCloud();
-          } else {
-            records = [];
-            renderApp();
-          }
-        }
-      }, (err) => {
-        document.getElementById("syncStatus").textContent = "⚠️ 동기화 오류 (Firebase 규칙을 확인하세요)";
-        document.getElementById("syncStatus").style.color = "var(--danger)";
-      });
-    });
-
-    async function syncToCloud() {
-      if (!currentUser) return;
-      document.getElementById("syncStatus").textContent = "⏳ 클라우드 저장 중...";
-      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
-      const userDocRef = doc(db, "users", currentUser.uid, "data", "assetRecords");
-      await setDoc(userDocRef, { records, updatedAt: new Date().toISOString() });
-      document.getElementById("syncStatus").textContent = "☁️ 모든 기기와 실시간 동기화됨";
     }
 
-    window.addRow = function(containerId, name = "", val = "") {
+    async function hashPin(pin) {
+      const msgUint8 = new TextEncoder().encode("haifrim_salt_" + pin.trim());
+      const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function unlockDashboard(savedHash) {
+      let vaultId = savedHash;
+      if (!vaultId) {
+        const pin = document.getElementById("pinInput").value.trim();
+        if (!pin) {
+          document.getElementById("loginError").textContent = "비밀번호를 입력해 주세요.";
+          return;
+        }
+        vaultId = await hashPin(pin);
+        sessionStorage.setItem(SESSION_PIN_KEY, vaultId);
+      }
+      currentVaultId = vaultId;
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+      await loadFromCloud();
+    }
+
+    function lockDashboard() {
+      sessionStorage.removeItem(SESSION_PIN_KEY);
+      currentVaultId = "";
+      document.getElementById("pinInput").value = "";
+      document.getElementById("appScreen").style.display = "none";
+      document.getElementById("loginScreen").style.display = "block";
+    }
+
+    async function loadFromCloud() {
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.textContent = "⏳ 클라우드 데이터 확인 중...";
+      statusEl.style.color = "var(--primary)";
+
+      const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+      const localRecords = localRaw ? JSON.parse(localRaw) : [];
+
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/private_assets/${currentVaultId}?key=${API_KEY}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          const jsonStr = data.fields?.payload?.stringValue;
+          if (jsonStr) {
+            records = JSON.parse(jsonStr);
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
+            statusEl.textContent = "☁️ 모든 기기와 실시간 동기화됨";
+            statusEl.style.color = "var(--deposit)";
+            renderApp();
+            return;
+          }
+        }
+        if (localRecords.length > 0) {
+          records = localRecords;
+          await syncToCloud();
+        } else {
+          records = [];
+          statusEl.textContent = "☁️ 새 금고 연결됨 (데이터를 입력해 주세요)";
+          statusEl.style.color = "var(--deposit)";
+          renderApp();
+        }
+      } catch (e) {
+        records = localRecords;
+        statusEl.textContent = "⚠️ 오프라인 모드 (현재 기기 임시 저장)";
+        statusEl.style.color = "var(--flex)";
+        renderApp();
+      }
+    }
+
+    async function syncToCloud() {
+      const statusEl = document.getElementById("syncStatus");
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
+      renderApp();
+
+      if (!currentVaultId) return;
+      statusEl.textContent = "⏳ 클라우드 저장 중...";
+      statusEl.style.color = "var(--primary)";
+
+      try {
+        const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/private_assets/${currentVaultId}?key=${API_KEY}`;
+        const res = await fetch(url, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            fields: {
+              payload: { stringValue: JSON.stringify(records) },
+              updatedAt: { stringValue: new Date().toISOString() }
+            }
+          })
+        });
+        if (!res.ok) throw new Error();
+        statusEl.textContent = "☁️ 모든 기기와 실시간 동기화됨";
+        statusEl.style.color = "var(--deposit)";
+      } catch (e) {
+        statusEl.textContent = "⚠️ 클라우드 저장 실패 (Firebase 규칙 게시를 확인하세요)";
+        statusEl.style.color = "var(--danger)";
+      }
+    }
+
+    function addRow(containerId, name = "", val = "") {
       const container = document.getElementById(containerId);
       const div = document.createElement("div");
       div.className = "input-row";
@@ -604,9 +633,9 @@
         <button type="button" onclick="this.parentElement.remove()">✕</button>
       `;
       container.appendChild(div);
-    };
+    }
 
-    window.addDeductionRow = function(name = "", val = "", note = "") {
+    function addDeductionRow(name = "", val = "", note = "") {
       const container = document.getElementById("deductionInputs");
       const div = document.createElement("div");
       div.className = "input-row";
@@ -619,9 +648,9 @@
       `;
       container.appendChild(div);
       updateSalaryPreview();
-    };
+    }
 
-    window.updateSalaryPreview = function() {
+    function updateSalaryPreview() {
       const salary = parseMoney(document.getElementById("inputSalary").value);
       const living = parseMoney(document.getElementById("inputLiving").value);
       let deductSum = 0;
@@ -634,9 +663,9 @@
       document.getElementById("previewDeductSum").textContent = formatWon(deductSum);
       document.getElementById("previewAfterDeduct").textContent = formatWon(afterDeduct);
       document.getElementById("previewSaveable").textContent = formatWon(saveable);
-    };
+    }
 
-    window.openModal = function(edit) {
+    function openModal(edit) {
       isEditMode = edit;
       document.getElementById("modalTitle").textContent = edit ? "자산 기록 수정" : "새 날짜 자산 기록";
 
@@ -669,11 +698,11 @@
       updateSalaryPreview();
 
       document.getElementById("modalBackdrop").classList.add("open");
-    };
+    }
 
-    window.closeModal = function() {
+    function closeModal() {
       document.getElementById("modalBackdrop").classList.remove("open");
-    };
+    }
 
     function collectRows(containerId) {
       const list = [];
@@ -696,7 +725,7 @@
       return list;
     }
 
-    window.saveRecord = async function() {
+    async function saveRecord() {
       const date = document.getElementById("inputDate").value.trim();
       if (!date) {
         alert("기준 날짜를 입력해 주세요. (예: 12/17)");
@@ -725,17 +754,17 @@
 
       closeModal();
       await syncToCloud();
-    };
+    }
 
-    window.deleteCurrent = async function() {
+    async function deleteCurrent() {
       if (!records[currentIdx]) return;
       if (!confirm(`'${records[currentIdx].date}' 기록을 삭제할까요?`)) return;
       records.splice(currentIdx, 1);
       currentIdx = Math.max(0, records.length - 1);
       await syncToCloud();
-    };
+    }
 
-    window.exportBackup = function() {
+    function exportBackup() {
       if (!records.length) {
         alert("저장할 기록이 없습니다.");
         return;
@@ -745,9 +774,9 @@
       a.href = URL.createObjectURL(blob);
       a.download = `자산현황_백업_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
-    };
+    }
 
-    window.importBackup = function(event) {
+    function importBackup(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -765,7 +794,7 @@
       };
       reader.readAsText(file);
       event.target.value = "";
-    };
+    }
 
     function renderDiff(elId, curr, prev) {
       const el = document.getElementById(elId);
@@ -914,62 +943,67 @@
       renderTable("flexTable", curr.flex);
       renderSalaryCard(curr);
 
-      if (trendChart) trendChart.destroy();
-      trendChart = new Chart(document.getElementById("trendChart"), {
-        type: "line",
-        data: {
-          labels: snapshots.map(s => s.date),
-          datasets: [
-            {
-              label: "총 자산",
-              data: snapshots.map(s => s.total),
-              borderColor: "#2563eb",
-              backgroundColor: "rgba(37, 99, 235, 0.1)",
-              fill: true,
-              tension: 0.3
-            },
-            {
-              label: "예금성",
-              data: snapshots.map(s => s.depositSum),
-              borderColor: "#10b981",
-              tension: 0.3
-            },
-            {
-              label: "투자성",
-              data: snapshots.map(s => s.investSum),
-              borderColor: "#6366f1",
-              tension: 0.3
+      if (typeof Chart !== "undefined") {
+        if (trendChart) trendChart.destroy();
+        trendChart = new Chart(document.getElementById("trendChart"), {
+          type: "line",
+          data: {
+            labels: snapshots.map(s => s.date),
+            datasets: [
+              {
+                label: "총 자산",
+                data: snapshots.map(s => s.total),
+                borderColor: "#2563eb",
+                backgroundColor: "rgba(37, 99, 235, 0.1)",
+                fill: true,
+                tension: 0.3
+              },
+              {
+                label: "예금성",
+                data: snapshots.map(s => s.depositSum),
+                borderColor: "#10b981",
+                tension: 0.3
+              },
+              {
+                label: "투자성",
+                data: snapshots.map(s => s.investSum),
+                borderColor: "#6366f1",
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom" } },
+            scales: {
+              y: { ticks: { callback: v => (v / 10000).toLocaleString() + "만" } }
             }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom" } },
-          scales: {
-            y: { ticks: { callback: v => (v / 10000).toLocaleString() + "만" } }
           }
-        }
-      });
+        });
 
-      if (ratioChart) ratioChart.destroy();
-      ratioChart = new Chart(document.getElementById("ratioChart"), {
-        type: "doughnut",
-        data: {
-          labels: ["예금성", "투자성", "활용성(변동)"],
-          datasets: [{
-            data: [curr.depositSum, curr.investSum, curr.flexSum],
-            backgroundColor: ["#10b981", "#6366f1", "#f59e0b"],
-            borderWidth: 0
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { position: "bottom" } }
-        }
-      });
+        if (ratioChart) ratioChart.destroy();
+        ratioChart = new Chart(document.getElementById("ratioChart"), {
+          type: "doughnut",
+          data: {
+            labels: ["예금성", "투자성", "활용성(변동)"],
+            datasets: [{
+              data: [curr.depositSum, curr.investSum, curr.flexSum],
+              backgroundColor: ["#10b981", "#6366f1", "#f59e0b"],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom" } }
+          }
+        });
+      }
     }
+
+    const savedHash = sessionStorage.getItem(SESSION_PIN_KEY);
+    if (savedHash) unlockDashboard(savedHash);
   </script>
 </body>
 </html>
