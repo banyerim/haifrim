@@ -56,7 +56,17 @@
     button.danger { color: var(--danger); border-color: #fecaca; }
     button:hover { background: #f9fafb; }
 
-    /* 이슈 배너 카드 */
+    .login-box {
+      max-width: 420px;
+      margin: 80px auto;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 36px 24px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+    }
+
     .issue-card {
       background: var(--issue-bg);
       border: 1px solid var(--issue-border);
@@ -175,7 +185,6 @@
       border: 1px dashed #cbd5e1;
     }
 
-    /* 모달(입력 창) 스타일 */
     .modal-backdrop {
       position: fixed; inset: 0;
       background: rgba(15, 23, 42, 0.5);
@@ -268,11 +277,22 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <div id="loginScreen" class="login-box">
+    <h2 style="margin-bottom:8px;">📊 나의 자산현황</h2>
+    <p style="font-size:0.9rem; color:var(--sub); margin-bottom:24px;">
+      PC와 스마트폰 실시간 동기화를 위해<br/>허용된 Google 계정으로 로그인해 주세요.
+    </p>
+    <button class="primary" style="width:100%; padding:12px; font-size:1rem;" onclick="signInWithGoogle()">
+      Google 계정으로 로그인
+    </button>
+    <p id="loginError" style="color:var(--danger); font-size:0.84rem; margin-top:14px;"></p>
+  </div>
+
+  <div id="appScreen" class="container" style="display:none;">
     <header>
       <div>
         <h1>📊 나의 자산현황</h1>
-        <p style="font-size:0.8rem; color:var(--sub); margin-top:2px;">🔒 모든 데이터는 현재 기기(브라우저)에만 저장됩니다</p>
+        <p id="syncStatus" style="font-size:0.8rem; color:var(--deposit); font-weight:600; margin-top:2px;">☁️ 클라우드 동기화 연결됨</p>
       </div>
       <div class="toolbar">
         <select id="dateSelect" style="display:none;"></select>
@@ -281,11 +301,11 @@
         <button id="deleteBtn" class="danger" onclick="deleteCurrent()" style="display:none;">삭제</button>
         <button onclick="exportBackup()">백업 저장</button>
         <button onclick="document.getElementById('importFile').click()">불러오기</button>
+        <button onclick="signOutUser()" style="color:var(--sub);">로그아웃</button>
         <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
       </div>
     </header>
 
-    <!-- 데이터 없을 때 첫 화면 -->
     <div id="emptyState" class="empty-state">
       <p style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">아직 기록된 자산 내역이 없습니다.</p>
       <p style="font-size:0.88rem; color:var(--sub); margin-bottom:18px;">
@@ -294,7 +314,6 @@
       <button class="primary" onclick="openModal(false)">+ 첫 자산 현황 입력하기</button>
     </div>
 
-    <!-- 대시보드 본문 -->
     <div id="dashboard" style="display:none;">
       <div id="issueBox" class="issue-card" style="display:none;">
         <span class="issue-badge">* 이슈</span>
@@ -357,7 +376,6 @@
     </div>
   </div>
 
-  <!-- 입력/수정 모달 -->
   <div id="modalBackdrop" class="modal-backdrop">
     <div class="modal">
       <h2 id="modalTitle">새 날짜 자산 기록</h2>
@@ -395,7 +413,6 @@
         <div id="flexInputs"></div>
       </div>
 
-      <!-- 월급 차감 및 저축가능액 자동 계산 섹션 -->
       <div class="form-section">
         <div class="form-section-header">
           <span>💰 월급 차감 목록 & 저축가능액 자동 계산</span>
@@ -435,8 +452,28 @@
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "my_private_asset_records_v1";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCtvuOFfVO9DbHgNiIwBncsDNG4lqHYCZQ",
+      authDomain: "my-asset-7aa90.firebaseapp.com",
+      projectId: "my-asset-7aa90",
+      storageBucket: "my-asset-7aa90.firebasestorage.app",
+      messagingSenderId: "197285389124",
+      appId: "1:197285389124:web:90477a0ee606e848786d11"
+    };
+
+    // ※ 다른 구글 계정으로 Firebase를 만드셨다면 아래 이메일만 그 계정으로 수정하세요.
+    const ALLOWED_EMAIL = "banyerimi@gmail.com";
+    const LOCAL_STORAGE_KEY = "my_private_asset_records_v1";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
     const DEFAULT_TEMPLATE = {
       issue: "",
@@ -474,6 +511,8 @@
       }
     };
 
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
     let records = [];
     let currentIdx = 0;
     let isEditMode = false;
@@ -484,25 +523,77 @@
     const formatWon = num => (Number(num) || 0).toLocaleString("ko-KR") + "원";
     const parseMoney = str => Number(String(str || "").replace(/[^0-9-]/g, "")) || 0;
 
-    function formatMoneyInput(el) {
+    window.formatMoneyInput = function(el) {
       const raw = el.value.replace(/[^0-9]/g, "");
       el.value = raw ? Number(raw).toLocaleString("ko-KR") : "";
-    }
+    };
 
-    function loadRecords() {
+    window.signInWithGoogle = async function() {
+      document.getElementById("loginError").textContent = "";
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        records = raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        records = [];
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        document.getElementById("loginError").textContent = "로그인 실패: " + err.message;
       }
+    };
+
+    window.signOutUser = async function() {
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        currentUser = null;
+        document.getElementById("loginScreen").style.display = "block";
+        document.getElementById("appScreen").style.display = "none";
+        return;
+      }
+
+      if (user.email !== ALLOWED_EMAIL) {
+        await signOut(auth);
+        document.getElementById("loginError").textContent = "접근 권한이 없는 계정입니다: " + user.email;
+        return;
+      }
+
+      currentUser = user;
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appScreen").style.display = "block";
+
+      const userDocRef = doc(db, "users", user.uid, "data", "assetRecords");
+
+      unsubscribeSnapshot = onSnapshot(userDocRef, async (docSnap) => {
+        if (docSnap.exists()) {
+          records = docSnap.data().records || [];
+          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
+          renderApp();
+        } else {
+          const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+          const localRecords = localRaw ? JSON.parse(localRaw) : [];
+          if (localRecords.length > 0) {
+            records = localRecords;
+            await syncToCloud();
+          } else {
+            records = [];
+            renderApp();
+          }
+        }
+      }, (err) => {
+        document.getElementById("syncStatus").textContent = "⚠️ 동기화 오류 (Firebase 규칙을 확인하세요)";
+        document.getElementById("syncStatus").style.color = "var(--danger)";
+      });
+    });
+
+    async function syncToCloud() {
+      if (!currentUser) return;
+      document.getElementById("syncStatus").textContent = "⏳ 클라우드 저장 중...";
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
+      const userDocRef = doc(db, "users", currentUser.uid, "data", "assetRecords");
+      await setDoc(userDocRef, { records, updatedAt: new Date().toISOString() });
+      document.getElementById("syncStatus").textContent = "☁️ 모든 기기와 실시간 동기화됨";
     }
 
-    function saveToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-    }
-
-    function addRow(containerId, name = "", val = "") {
+    window.addRow = function(containerId, name = "", val = "") {
       const container = document.getElementById(containerId);
       const div = document.createElement("div");
       div.className = "input-row";
@@ -513,9 +604,9 @@
         <button type="button" onclick="this.parentElement.remove()">✕</button>
       `;
       container.appendChild(div);
-    }
+    };
 
-    function addDeductionRow(name = "", val = "", note = "") {
+    window.addDeductionRow = function(name = "", val = "", note = "") {
       const container = document.getElementById("deductionInputs");
       const div = document.createElement("div");
       div.className = "input-row";
@@ -528,9 +619,9 @@
       `;
       container.appendChild(div);
       updateSalaryPreview();
-    }
+    };
 
-    function updateSalaryPreview() {
+    window.updateSalaryPreview = function() {
       const salary = parseMoney(document.getElementById("inputSalary").value);
       const living = parseMoney(document.getElementById("inputLiving").value);
       let deductSum = 0;
@@ -543,9 +634,9 @@
       document.getElementById("previewDeductSum").textContent = formatWon(deductSum);
       document.getElementById("previewAfterDeduct").textContent = formatWon(afterDeduct);
       document.getElementById("previewSaveable").textContent = formatWon(saveable);
-    }
+    };
 
-    function openModal(edit) {
+    window.openModal = function(edit) {
       isEditMode = edit;
       document.getElementById("modalTitle").textContent = edit ? "자산 기록 수정" : "새 날짜 자산 기록";
 
@@ -569,7 +660,6 @@
       (baseData.invest || []).forEach(item => addRow("investInputs", item.name, item.val));
       (baseData.flex || []).forEach(item => addRow("flexInputs", item.name, item.val));
 
-      // 월급 차감 계획 불러오기 (기존 데이터 호환 포함)
       const sp = baseData.salaryPlan || DEFAULT_TEMPLATE.salaryPlan;
       document.getElementById("inputSalary").value = sp.salary ? Number(sp.salary).toLocaleString("ko-KR") : "";
       document.getElementById("inputLiving").value = sp.living ? Number(sp.living).toLocaleString("ko-KR") : "";
@@ -579,11 +669,11 @@
       updateSalaryPreview();
 
       document.getElementById("modalBackdrop").classList.add("open");
-    }
+    };
 
-    function closeModal() {
+    window.closeModal = function() {
       document.getElementById("modalBackdrop").classList.remove("open");
-    }
+    };
 
     function collectRows(containerId) {
       const list = [];
@@ -606,7 +696,7 @@
       return list;
     }
 
-    function saveRecord() {
+    window.saveRecord = async function() {
       const date = document.getElementById("inputDate").value.trim();
       if (!date) {
         alert("기준 날짜를 입력해 주세요. (예: 12/17)");
@@ -633,21 +723,19 @@
         currentIdx = records.length - 1;
       }
 
-      saveToStorage();
       closeModal();
-      renderApp();
-    }
+      await syncToCloud();
+    };
 
-    function deleteCurrent() {
+    window.deleteCurrent = async function() {
       if (!records[currentIdx]) return;
       if (!confirm(`'${records[currentIdx].date}' 기록을 삭제할까요?`)) return;
       records.splice(currentIdx, 1);
       currentIdx = Math.max(0, records.length - 1);
-      saveToStorage();
-      renderApp();
-    }
+      await syncToCloud();
+    };
 
-    function exportBackup() {
+    window.exportBackup = function() {
       if (!records.length) {
         alert("저장할 기록이 없습니다.");
         return;
@@ -657,28 +745,27 @@
       a.href = URL.createObjectURL(blob);
       a.download = `자산현황_백업_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
-    }
+    };
 
-    function importBackup(event) {
+    window.importBackup = function(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {
+      reader.onload = async e => {
         try {
           const parsed = JSON.parse(e.target.result);
           if (!Array.isArray(parsed)) throw new Error();
           records = parsed;
           currentIdx = records.length - 1;
-          saveToStorage();
-          renderApp();
-          alert("백업 데이터를 성공적으로 불러왔습니다.");
+          await syncToCloud();
+          alert("백업 데이터를 불러와 클라우드에 동기화했습니다.");
         } catch {
           alert("올바른 백업 파일(.json)이 아닙니다.");
         }
       };
       reader.readAsText(file);
       event.target.value = "";
-    }
+    };
 
     function renderDiff(elId, curr, prev) {
       const el = document.getElementById(elId);
@@ -883,9 +970,6 @@
         }
       });
     }
-
-    loadRecords();
-    renderApp();
   </script>
 </body>
 </html>
