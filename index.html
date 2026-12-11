@@ -230,6 +230,18 @@
       box-shadow: 0 20px 40px rgba(0,0,0,0.18);
     }
     .modal h2 { font-size: 1.15rem; margin-bottom: 16px; }
+    .date-picker-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+    }
     .form-section { margin-bottom: 18px; border-top: 1px solid var(--border); padding-top: 14px; }
     .form-section-header {
       display: flex; justify-content: space-between; align-items: center;
@@ -453,7 +465,7 @@
           <table id="flexTable"></table>
         </div>
         <div class="card">
-          <div class="card-title">💰 월급 차감 및 저축 계획</div>
+          <div class="card-title">💰 월급 차감 및 저축/투자 계획</div>
           <table id="salaryTable"></table>
           <div id="saveNoteDisplay" class="save-note-box" style="display:none;"></div>
         </div>
@@ -465,8 +477,8 @@
     <div class="modal">
       <h2 id="modalTitle">새 날짜 자산 기록</h2>
       <div style="margin-bottom:14px;">
-        <label style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">기준 날짜 (예: 12/17 또는 2026-12-17)</label>
-        <input type="text" id="inputDate" placeholder="예: 12/17" style="width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-size:0.95rem;" />
+        <label for="inputDate" style="font-size:0.85rem; font-weight:700; display:block; margin-bottom:4px;">📅 기준 날짜 (터치하여 달력에서 선택)</label>
+        <input type="date" id="inputDate" class="date-picker-input" onclick="if(this.showPicker) this.showPicker();" />
       </div>
 
       <div style="margin-bottom:14px;">
@@ -500,7 +512,7 @@
 
       <div class="form-section">
         <div class="form-section-header">
-          <span>💰 월급 차감 목록 & 저축가능액 (은행별 구분)</span>
+          <span>💰 월급 차감 목록 & 저축/투자 가능액 (은행별 구분)</span>
           <button type="button" onclick="addBankGroup('', [])">+ 은행 그룹 추가</button>
         </div>
 
@@ -521,7 +533,7 @@
         <div class="live-calc-bar">
           <span>총 지출 합계: <b id="previewDeductSum">0원</b></span>
           <span>1차 차감 후 잔액: <b id="previewAfterDeduct">0원</b></span>
-          <span>최종 저축가능액: <b id="previewSaveable">0원</b></span>
+          <span>최종 저축/투자 가능액: <b id="previewSaveable">0원</b></span>
         </div>
 
         <div style="margin-top:10px;">
@@ -578,6 +590,30 @@
     const sum = arr => (arr || []).reduce((acc, item) => acc + (Number(item.val) || 0), 0);
     const formatWon = num => (Number(num) || 0).toLocaleString("ko-KR") + "원";
     const parseMoney = str => Number(String(str || "").replace(/[^0-9-]/g, "")) || 0;
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function toCalendarISO(dateStr) {
+      if (!dateStr) return getTodayISO();
+      const clean = String(dateStr).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+      const parts = clean.split(/[./-]/).filter(Boolean);
+      const y = new Date().getFullYear();
+      if (parts.length === 2) {
+        return `${y}-${parts[0].padStart(2, "0")}-${parts[1].padStart(2, "0")}`;
+      }
+      if (parts.length === 3) {
+        const yearPart = parts[0].length === 2 ? `20${parts[0]}` : parts[0];
+        return `${yearPart}-${parts[1].padStart(2, "0")}-${parts[2].padStart(2, "0")}`;
+      }
+      return getTodayISO();
+    }
 
     function formatMoneyInput(el) {
       const raw = el.value.replace(/[^0-9]/g, "");
@@ -786,12 +822,11 @@
 
       if (edit && records[currentIdx]) {
         baseData = records[currentIdx];
-        document.getElementById("inputDate").value = baseData.date;
+        document.getElementById("inputDate").value = toCalendarISO(baseData.date);
         document.getElementById("inputIssue").value = baseData.issue || "";
       } else {
         baseData = hasExistingRecords ? records[records.length - 1] : DEFAULT_TEMPLATE;
-        const today = new Date();
-        document.getElementById("inputDate").value = `${today.getMonth() + 1}/${today.getDate()}`;
+        document.getElementById("inputDate").value = getTodayISO();
         document.getElementById("inputIssue").value = "";
       }
 
@@ -857,7 +892,7 @@
     async function saveRecord() {
       const date = document.getElementById("inputDate").value.trim();
       if (!date) {
-        alert("기준 날짜를 입력해 주세요. (예: 12/17)");
+        alert("달력에서 기준 날짜를 선택해 주세요.");
         return;
       }
       const newObj = {
@@ -1016,7 +1051,7 @@
           <td>${formatWon(sp.living)}</td>
         </tr>
         <tr class="highlight-save">
-          <td>✨ 최종 저축가능액</td>
+          <td>✨ 최종 저축/투자 가능액</td>
           <td>${formatWon(saveable)}</td>
         </tr>
       `;
