@@ -263,7 +263,7 @@
       color: var(--text-main);
     }
 
-    /* Triple Remaining-Limit Gauges */
+    /* Triple Limit Gauges */
     .gauges-wrap {
       padding: 10px 12px 4px;
       display: grid;
@@ -454,9 +454,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 4px;
+      padding: 10px 6px;
       border-bottom: 1px solid #F8FAFC;
       gap: 10px;
+      border-radius: 10px;
+      transition: background 0.12s;
+    }
+
+    .tx-item:active {
+      background: #F8FAFC;
     }
 
     .tx-item:last-child {
@@ -469,6 +475,7 @@
       gap: 10px;
       min-width: 0;
       flex: 1;
+      cursor: pointer;
     }
 
     .tx-icon {
@@ -524,6 +531,7 @@
     .tx-amount {
       font-size: 14px;
       font-weight: 800;
+      cursor: pointer;
     }
 
     .tx-amount.inc { color: var(--green); }
@@ -730,7 +738,20 @@
       height: 4px;
       background: #CBD5E1;
       border-radius: 999px;
-      margin: 0 auto 14px;
+      margin: 0 auto 10px;
+    }
+
+    .edit-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #EFF6FF;
+      color: var(--blue);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
     }
 
     .type-tabs {
@@ -873,6 +894,11 @@
       transition: all 0.12s;
     }
 
+    .cat-btn.current-edit {
+      border: 2px solid var(--blue);
+      background: #EFF6FF;
+    }
+
     .cat-btn:active {
       transform: scale(0.96);
       background: #E2E8F0;
@@ -1013,7 +1039,7 @@
         <div id="cashGaugeFill" class="gauge-fill" style="width:100%; background:#16A34A;"></div>
       </div>
       <div class="gauge-sub">
-        <span id="cashUsedText">사용 0</span>
+        <span id="cashUsedText">0</span>
         <span id="cashLimitText">/ 55만</span>
       </div>
     </div>
@@ -1028,7 +1054,7 @@
         <div id="shinhanGaugeFill" class="gauge-fill" style="width:100%; background:#16A34A;"></div>
       </div>
       <div class="gauge-sub">
-        <span id="shinhanUsedText">사용 0</span>
+        <span id="shinhanUsedText">0</span>
         <span id="shinhanLimitText">/ 20만</span>
       </div>
     </div>
@@ -1043,7 +1069,7 @@
         <div id="samsungGaugeFill" class="gauge-fill" style="width:100%; background:#16A34A;"></div>
       </div>
       <div class="gauge-sub">
-        <span id="samsungUsedText">사용 0</span>
+        <span id="samsungUsedText">0</span>
         <span id="samsungLimitText">/ 15만</span>
       </div>
     </div>
@@ -1088,6 +1114,11 @@
   <div id="entryModal" class="modal-backdrop" onclick="if(event.target===this) closeEntryModal()">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
+
+      <div id="editModeBanner" class="edit-banner hidden">
+        <span>✏️ 내역 수정 중 — 내용 변경 후 카테고리를 누르세요</span>
+        <button class="chip-btn" style="padding:2px 8px;" onclick="closeEntryModal()">취소</button>
+      </div>
 
       <div class="type-tabs">
         <button id="tabExp" class="type-tab active exp" onclick="setEntryType('expense')">💸 지출 입력</button>
@@ -1135,13 +1166,13 @@
       </div>
 
       <div id="quickChipsInc" class="quick-amounts hidden">
-        <button class="chip-btn" onclick="setAmount(2957770)">월급 (2,957,770원)</button>
         <button class="chip-btn" onclick="addAmount(10000)">+1만</button>
         <button class="chip-btn" onclick="addAmount(100000)">+10만</button>
+        <button class="chip-btn" onclick="addAmount(1000000)">+100만</button>
         <button class="chip-btn" onclick="setAmount(0)">지우기</button>
       </div>
 
-      <div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-top:4px;">
+      <div id="catActionHint" style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-top:4px;">
         카테고리를 누르면 즉시 저장됩니다
       </div>
 
@@ -1191,7 +1222,8 @@
       showAllTx: false,
       currentView: 'calendar',
       entryType: 'expense',
-      payMethod: 'cash'
+      payMethod: 'cash',
+      editingId: null
     };
 
     function formatWon(num) {
@@ -1220,8 +1252,6 @@
       return `${m}.${d}`;
     }
 
-    // Shinhan Card: 4th of startDate's month ~ 3rd of next month
-    // Samsung Card: 6th of startDate's month ~ 5th of next month
     function getCardCycles(startDateStr) {
       const base = parseDate(startDateStr);
       const y = base.getFullYear();
@@ -1282,16 +1312,16 @@
       }));
     }
 
-    function renderCategoryButtons() {
+    function renderCategoryButtons(highlightCat = null) {
       document.getElementById('expCatGrid').innerHTML = EXPENSE_CATEGORIES.map(c => `
-        <button class="cat-btn" onclick="submitTransaction('${c.id}')">
+        <button class="cat-btn ${highlightCat === c.id ? 'current-edit' : ''}" onclick="submitTransaction('${c.id}')">
           <span class="cat-btn-icon">${c.icon}</span>
           <span class="cat-btn-label">${c.id}</span>
         </button>
       `).join('');
 
       document.getElementById('incCatGrid').innerHTML = INCOME_CATEGORIES.map(c => `
-        <button class="cat-btn" onclick="submitTransaction('${c.id}')">
+        <button class="cat-btn ${highlightCat === c.id ? 'current-edit' : ''}" onclick="submitTransaction('${c.id}')">
           <span class="cat-btn-icon">${c.icon}</span>
           <span class="cat-btn-label">${c.id}</span>
         </button>
@@ -1578,19 +1608,19 @@
         const badge = getPayBadgeInfo(tx);
         return `
           <div class="tx-item">
-            <div class="tx-left">
+            <div class="tx-left" onclick="openEditModal(${tx.id})">
               <div class="tx-icon">${icon}</div>
               <div class="tx-info">
                 <div class="tx-cat-row">
                   <span class="tx-cat">${tx.category}</span>
                   <span class="tx-date-tag">${shortDate(tx.date)}</span>
                 </div>
-                ${tx.memo ? `<div class="tx-memo">${escapeHtml(tx.memo)}</div>` : ''}
+                ${tx.memo ? `<div class="tx-memo">${escapeHtml(tx.memo)}</div>` : `<div class="tx-memo" style="color:#CBD5E1;">탭하여 수정</div>`}
               </div>
             </div>
             <div class="tx-right">
               <span class="pay-badge ${badge.cls}">${badge.text}</span>
-              <span class="tx-amount ${isInc ? 'inc' : 'exp'}">${isInc ? '+' : ''}${formatWon(tx.amount)}</span>
+              <span class="tx-amount ${isInc ? 'inc' : 'exp'}" onclick="openEditModal(${tx.id})">${isInc ? '+' : ''}${formatWon(tx.amount)}</span>
               <button class="del-btn" onclick="deleteTx(${tx.id})" title="삭제">✕</button>
             </div>
           </div>
@@ -1682,14 +1712,36 @@
     }
 
     function openEntryModal() {
+      state.editingId = null;
+      document.getElementById('editModeBanner').classList.add('hidden');
+      document.getElementById('catActionHint').textContent = '카테고리를 누르면 즉시 저장됩니다';
       document.getElementById('entryDate').value = state.selectedDate || state.settings.startDate;
       document.getElementById('entryAmount').value = '';
       document.getElementById('entryMemo').value = '';
+      renderCategoryButtons(null);
       setEntryType('expense');
       document.getElementById('entryModal').classList.add('open');
     }
 
+    function openEditModal(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (!tx) return;
+      state.editingId = id;
+      document.getElementById('editModeBanner').classList.remove('hidden');
+      document.getElementById('catActionHint').textContent = '수정할 카테고리를 누르면 변경사항이 저장됩니다 (파란 테두리: 현재 항목)';
+      document.getElementById('entryDate').value = tx.date;
+      document.getElementById('entryAmount').value = tx.amount;
+      document.getElementById('entryMemo').value = tx.memo || '';
+      renderCategoryButtons(tx.category);
+      setEntryType(tx.type);
+      if (tx.type === 'expense') {
+        setPayMethod(tx.payMethod || 'cash');
+      }
+      document.getElementById('entryModal').classList.add('open');
+    }
+
     function closeEntryModal() {
+      state.editingId = null;
       document.getElementById('entryModal').classList.remove('open');
     }
 
@@ -1737,15 +1789,30 @@
         return;
       }
 
-      state.transactions.push({
-        id: Date.now(),
-        type: state.entryType,
-        payMethod: state.entryType === 'expense' ? state.payMethod : 'income',
-        date,
-        category,
-        amount,
-        memo
-      });
+      if (state.editingId !== null) {
+        const idx = state.transactions.findIndex(t => t.id === state.editingId);
+        if (idx !== -1) {
+          state.transactions[idx] = {
+            ...state.transactions[idx],
+            type: state.entryType,
+            payMethod: state.entryType === 'expense' ? state.payMethod : 'income',
+            date,
+            category,
+            amount,
+            memo
+          };
+        }
+      } else {
+        state.transactions.push({
+          id: Date.now(),
+          type: state.entryType,
+          payMethod: state.entryType === 'expense' ? state.payMethod : 'income',
+          date,
+          category,
+          amount,
+          memo
+        });
+      }
 
       state.selectedDate = date;
       persistState();
