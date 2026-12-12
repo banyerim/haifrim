@@ -21,6 +21,8 @@
       --red: #E11D48;
       --amber: #D97706;
       --blue: #2563EB;
+      --shinhan: #0046FF;
+      --samsung: #1E293B;
       --border: #E2E8F0;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
@@ -170,6 +172,13 @@
       margin-bottom: 10px;
     }
 
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .field-group label {
       display: block;
       font-size: 11px;
@@ -178,27 +187,15 @@
       margin-bottom: 4px;
     }
 
-    .field-group input, .field-group textarea {
+    .field-group input {
       width: 100%;
-      padding: 8px 10px;
+      padding: 8px 8px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-size: 13px;
       font-family: inherit;
       color: var(--text-main);
       background: #fff;
-    }
-
-    .btn-primary-sm {
-      width: 100%;
-      padding: 10px;
-      background: var(--mint-end);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
     }
 
     /* Summary Strip */
@@ -210,6 +207,7 @@
       grid-template-columns: 1fr 1fr;
       row-gap: 8px;
       column-gap: 12px;
+      align-items: center;
     }
 
     .sum-item {
@@ -246,7 +244,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      font-size: 11px;
+      font-size: 10.5px;
       line-height: 1.35;
       color: var(--text-sub);
       border-left: 2px solid var(--border);
@@ -257,7 +255,7 @@
       display: flex;
       justify-content: space-between;
       width: 100%;
-      gap: 8px;
+      gap: 6px;
     }
 
     .split-row span:last-child {
@@ -265,58 +263,64 @@
       color: var(--text-main);
     }
 
-    /* Dual Limit Gauges */
+    /* Triple Remaining-Limit Gauges */
     .gauges-wrap {
       padding: 10px 12px 4px;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
 
     .gauge-card {
       background: #fff;
-      border-radius: 14px;
-      padding: 11px 12px;
+      border-radius: 13px;
+      padding: 9px 8px;
       box-shadow: var(--shadow);
-      border: 1px solid rgba(226, 232, 240, 0.8);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      min-width: 0;
     }
 
     .gauge-header {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-direction: column;
+      gap: 2px;
       margin-bottom: 4px;
     }
 
     .gauge-title {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .gauge-badge {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       color: var(--text-sub);
       background: #F1F5F9;
-      padding: 2px 6px;
-      border-radius: 6px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      align-self: flex-start;
     }
 
     .gauge-remain {
-      font-size: 16px;
+      font-size: 13.5px;
       font-weight: 800;
-      margin-bottom: 6px;
-      letter-spacing: -0.3px;
+      margin-bottom: 5px;
+      letter-spacing: -0.4px;
+      white-space: nowrap;
     }
 
     .gauge-track {
       width: 100%;
-      height: 7px;
+      height: 6px;
       background: #E2E8F0;
       border-radius: 999px;
       overflow: hidden;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .gauge-fill {
@@ -326,10 +330,11 @@
     }
 
     .gauge-sub {
-      font-size: 10.5px;
+      font-size: 9.5px;
       color: var(--text-sub);
       display: flex;
       justify-content: space-between;
+      letter-spacing: -0.3px;
     }
 
     /* Calendar Card */
@@ -512,7 +517,7 @@
     .tx-right {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
@@ -531,9 +536,14 @@
       border-radius: 6px;
     }
 
-    .pay-badge.card {
-      background: #FEF2F2;
-      color: var(--red);
+    .pay-badge.shinhan {
+      background: #EFF6FF;
+      color: var(--shinhan);
+    }
+
+    .pay-badge.samsung {
+      background: #F1F5F9;
+      color: var(--samsung);
     }
 
     .pay-badge.cash {
@@ -542,8 +552,8 @@
     }
 
     .pay-badge.income {
-      background: #EFF6FF;
-      color: var(--blue);
+      background: #F0FDF4;
+      color: var(--green);
     }
 
     .del-btn {
@@ -569,12 +579,13 @@
       background: #F8FAFC;
       border-radius: 10px;
       padding: 9px 12px;
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-sub);
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
 
     .stat-row {
@@ -595,7 +606,7 @@
     .stat-name-wrap {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
@@ -652,8 +663,9 @@
     .stat-meta {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 10.5px;
       color: var(--text-sub);
+      gap: 6px;
     }
 
     /* Floating Action Button */
@@ -703,7 +715,7 @@
       max-width: 480px;
       border-radius: 22px 22px 0 0;
       padding: 16px 18px calc(24px + env(safe-area-inset-bottom));
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
       animation: sheetUp 0.22s ease;
     }
@@ -753,23 +765,31 @@
       box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
 
-    .pay-toggle {
+    .pay-toggle-3 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-bottom: 12px;
     }
 
     .pay-opt {
-      padding: 9px;
+      padding: 9px 4px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
       background: #fff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-sub);
       cursor: pointer;
       text-align: center;
+      line-height: 1.25;
+    }
+
+    .pay-opt small {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      opacity: 0.85;
     }
 
     .pay-opt.active.cash {
@@ -778,10 +798,16 @@
       color: var(--green);
     }
 
-    .pay-opt.active.card {
-      border-color: var(--red);
-      background: #FFF1F2;
-      color: var(--red);
+    .pay-opt.active.shinhan {
+      border-color: var(--shinhan);
+      background: #EFF6FF;
+      color: var(--shinhan);
+    }
+
+    .pay-opt.active.samsung {
+      border-color: var(--samsung);
+      background: #F1F5F9;
+      color: var(--samsung);
     }
 
     .amount-input-wrap {
@@ -890,7 +916,7 @@
   <!-- Collapsible Period & Budget Drawer -->
   <div id="periodDrawer" class="drawer">
     <div class="drawer-title">
-      <span>관리주기 및 한도 설정</span>
+      <span>관리주기 및 수단별 한도 설정</span>
       <button class="chip-btn" onclick="toggleDrawer('periodDrawer')">닫기 ✕</button>
     </div>
     <div class="preset-chips">
@@ -908,21 +934,27 @@
         <label>종료일 (현금 기준)</label>
         <input type="date" id="inpEndDate" onchange="saveSettings()" />
       </div>
+    </div>
+    <div class="form-grid-3">
       <div class="field-group">
-        <label>현금·체크 목표 한도 (원)</label>
+        <label>💵 현금 한도</label>
         <input type="number" id="inpCashLimit" step="10000" onchange="saveSettings()" />
       </div>
       <div class="field-group">
-        <label>신용카드 목표 한도 (원)</label>
-        <input type="number" id="inpCardLimit" step="10000" onchange="saveSettings()" />
+        <label>🔵 신한 한도</label>
+        <input type="number" id="inpShinhanLimit" step="10000" onchange="saveSettings()" />
+      </div>
+      <div class="field-group">
+        <label>⚫ 삼성 한도</label>
+        <input type="number" id="inpSamsungLimit" step="10000" onchange="saveSettings()" />
       </div>
     </div>
-    <div style="font-size:11px; color:var(--text-sub); line-height:1.4;">
-      ※ 신용카드 한도는 위 시작일과 무관하게 <strong>매월 4일 ~ 다음 달 3일</strong> 사용액만 자동 계산됩니다.
+    <div style="font-size:11px; color:var(--text-sub); line-height:1.45;">
+      ※ <strong>신한카드</strong>는 매월 <strong>4일~다음 달 3일</strong>, <strong>삼성카드</strong>는 매월 <strong>6일~다음 달 5일</strong> 사용액만 각각 자동 집계됩니다.
     </div>
   </div>
 
-  <!-- Collapsible Backup & Firebase Drawer -->
+  <!-- Collapsible Backup Drawer -->
   <div id="backupDrawer" class="drawer">
     <div class="drawer-title">
       <span>데이터 백업 및 기기 간 이동</span>
@@ -959,17 +991,21 @@
         <span id="sumCashSpent">0</span>
       </div>
       <div class="split-row">
-        <span>카드</span>
-        <span id="sumCardSpent">0</span>
+        <span>신한</span>
+        <span id="sumShinhanSpent">0</span>
+      </div>
+      <div class="split-row">
+        <span>삼성</span>
+        <span id="sumSamsungSpent">0</span>
       </div>
     </div>
   </section>
 
-  <!-- Dual Remaining-Limit Gauges -->
+  <!-- Triple Remaining-Limit Gauges -->
   <section class="gauges-wrap">
     <div class="gauge-card">
       <div class="gauge-header">
-        <span class="gauge-title">💵 현금 한도 잔액</span>
+        <span class="gauge-title">💵 현금 잔액</span>
         <span id="cashCycleTag" class="gauge-badge">12.17~01.16</span>
       </div>
       <div id="cashRemainVal" class="gauge-remain">550,000원</div>
@@ -977,753 +1013,15 @@
         <div id="cashGaugeFill" class="gauge-fill" style="width:100%; background:#16A34A;"></div>
       </div>
       <div class="gauge-sub">
-        <span id="cashUsedText">사용 0원</span>
-        <span id="cashLimitText">한도 55만</span>
+        <span id="cashUsedText">사용 0</span>
+        <span id="cashLimitText">/ 55만</span>
       </div>
     </div>
 
     <div class="gauge-card">
       <div class="gauge-header">
-        <span class="gauge-title">💳 신용카드 잔액</span>
-        <span id="cardCycleTag" class="gauge-badge">12.04~01.03</span>
+        <span class="gauge-title">🔵 신한카드</span>
+        <span id="shinhanCycleTag" class="gauge-badge">12.04~01.03</span>
       </div>
-      <div id="cardRemainVal" class="gauge-remain">350,000원</div>
-      <div class="gauge-track">
-        <div id="cardGaugeFill" class="gauge-fill" style="width:100%; background:#16A34A;"></div>
-      </div>
-      <div class="gauge-sub">
-        <span id="cardUsedText">사용 0원</span>
-        <span id="cardLimitText">한도 35만</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- VIEW 1: Calendar + Daily Transactions -->
-  <main id="calendarView">
-    <section class="section-card">
-      <div class="cal-weekdays">
-        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
-      </div>
-      <div id="calGrid" class="cal-grid"></div>
-    </section>
-
-    <section class="section-card">
-      <div class="list-header">
-        <div>
-          <span id="listHeaderTitle" class="list-date-title">전체 내역</span>
-          <span id="listHeaderTotal" class="list-date-sub"></span>
-        </div>
-        <button id="toggleAllTxBtn" class="filter-toggle-btn" onclick="toggleShowAllTx()">기간 전체 보기</button>
-      </div>
-      <div id="txListContainer"></div>
-    </section>
-  </main>
-
-  <!-- VIEW 2: Category Reflection Statistics -->
-  <main id="statsView" class="hidden">
-    <section class="section-card">
-      <div class="stat-banner">
-        <span>📊 항목별 지출 비중 · 건수 · 전월 대비</span>
-        <span id="statCardPeriodNote" style="font-weight:700;"></span>
-      </div>
-      <div id="statListContainer"></div>
-    </section>
-  </main>
-
-  <!-- Floating + Button -->
-  <button class="fab" onclick="openEntryModal()" aria-label="내역 추가">+</button>
-
-  <!-- Bottom Sheet Entry Modal -->
-  <div id="entryModal" class="modal-backdrop" onclick="if(event.target===this) closeEntryModal()">
-    <div class="bottom-sheet">
-      <div class="sheet-handle"></div>
-
-      <div class="type-tabs">
-        <button id="tabExp" class="type-tab active exp" onclick="setEntryType('expense')">💸 지출 입력</button>
-        <button id="tabInc" class="type-tab inc" onclick="setEntryType('income')">💰 수입 입력</button>
-      </div>
-
-      <!-- Payment Method (Expense Only) -->
-      <div id="payToggleWrap" class="pay-toggle">
-        <button id="payCashBtn" class="pay-opt active cash" onclick="setPayMethod('cash')">💵 현금 · 체크 · 청주페이</button>
-        <button id="payCardBtn" class="pay-opt card" onclick="setPayMethod('card')">💳 신용카드 (4일~3일)</button>
-      </div>
-
-      <div class="form-grid-2" style="margin-bottom:8px;">
-        <div class="field-group">
-          <label>날짜</label>
-          <input type="date" id="entryDate" />
-        </div>
-        <div class="field-group">
-          <label>메모 (선택)</label>
-          <input type="text" id="entryMemo" placeholder="예: 맘스터치, 주유" />
-        </div>
-      </div>
-
-      <div class="amount-input-wrap">
-        <input type="number" id="entryAmount" class="amount-input" placeholder="0" inputmode="numeric" />
-        <span class="amount-unit">원</span>
-      </div>
-
-      <div id="quickChipsExp" class="quick-amounts">
-        <button class="chip-btn" onclick="addAmount(5000)">+5천</button>
-        <button class="chip-btn" onclick="addAmount(10000)">+1만</button>
-        <button class="chip-btn" onclick="addAmount(30000)">+3만</button>
-        <button class="chip-btn" onclick="addAmount(50000)">+5만</button>
-        <button class="chip-btn" onclick="setAmount(0)">지우기</button>
-      </div>
-
-      <div id="quickChipsInc" class="quick-amounts hidden">
-        <button class="chip-btn" onclick="setAmount(2957770)">월급 (2,957,770원)</button>
-        <button class="chip-btn" onclick="addAmount(10000)">+1만</button>
-        <button class="chip-btn" onclick="addAmount(100000)">+10만</button>
-        <button class="chip-btn" onclick="setAmount(0)">지우기</button>
-      </div>
-
-      <div style="font-size:11.5px; font-weight:700; color:var(--text-sub); margin-top:4px;">
-        카테고리를 누르면 즉시 저장됩니다
-      </div>
-
-      <!-- 13 Expense Categories -->
-      <div id="expCatGrid" class="cat-grid"></div>
-
-      <!-- 3 Income Categories -->
-      <div id="incCatGrid" class="cat-grid income-grid hidden"></div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = 'yerim_smart_budget_v1';
-
-    const EXPENSE_CATEGORIES = [
-      { id: '외식/배달', icon: '🍔' },
-      { id: '식비', icon: '🛒' },
-      { id: '만남', icon: '👥' },
-      { id: '데이트', icon: '💕' },
-      { id: '의료/건강', icon: '🏥' },
-      { id: '차/교통', icon: '🚗' },
-      { id: '생활용품', icon: '🧻' },
-      { id: '쇼핑', icon: '🛍️' },
-      { id: '미용', icon: '💇‍♀️' },
-      { id: '구독료', icon: '📱' },
-      { id: '기타', icon: '📦' },
-      { id: '경조사', icon: '💐' },
-      { id: '여행', icon: '✈️' }
-    ];
-
-    const INCOME_CATEGORIES = [
-      { id: '월급', icon: '🏦' },
-      { id: '이자', icon: '💰' },
-      { id: '기타', icon: '💸' }
-    ];
-
-    let state = {
-      settings: {
-        startDate: '2026-12-17',
-        endDate: '2027-01-16',
-        cashLimit: 550000,
-        cardLimit: 350000
-      },
-      transactions: [],
-      selectedDate: '2026-12-17',
-      showAllTx: false,
-      currentView: 'calendar',
-      entryType: 'expense',
-      payMethod: 'cash'
-    };
-
-    function formatWon(num) {
-      return Math.round(num).toLocaleString('ko-KR') + '원';
-    }
-
-    function formatNum(num) {
-      return Math.round(num).toLocaleString('ko-KR');
-    }
-
-    function pad2(n) {
-      return String(n).padStart(2, '0');
-    }
-
-    function toDateStr(d) {
-      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-    }
-
-    function parseDate(str) {
-      const [y, m, d] = str.split('-').map(Number);
-      return new Date(y, m - 1, d);
-    }
-
-    function shortDate(str) {
-      const [, m, d] = str.split('-');
-      return `${m}.${d}`;
-    }
-
-    // Derive the active credit card cycle (4th of startDate's month ~ 3rd of next month)
-    function getCardCycleRange(startDateStr) {
-      const base = parseDate(startDateStr);
-      const y = base.getFullYear();
-      const m = base.getMonth();
-      const cStart = new Date(y, m, 4);
-      const cEnd = new Date(y, m + 1, 3);
-      return {
-        start: toDateStr(cStart),
-        end: toDateStr(cEnd)
-      };
-    }
-
-    // Derive previous period ranges for MoM comparison
-    function getPreviousRanges(startDateStr, endDateStr) {
-      const s = parseDate(startDateStr);
-      const e = parseDate(endDateStr);
-      const prevCashStart = new Date(s.getFullYear(), s.getMonth() - 1, s.getDate());
-      const prevCashEnd = new Date(e.getFullYear(), e.getMonth() - 1, e.getDate());
-      const prevCardStart = new Date(s.getFullYear(), s.getMonth() - 1, 4);
-      const prevCardEnd = new Date(s.getFullYear(), s.getMonth(), 3);
-      return {
-        cashStart: toDateStr(prevCashStart),
-        cashEnd: toDateStr(prevCashEnd),
-        cardStart: toDateStr(prevCardStart),
-        cardEnd: toDateStr(prevCardEnd)
-      };
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.settings = { ...state.settings, ...(parsed.settings || {}) };
-          state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-        }
-      } catch (e) {
-        console.error(e);
-      }
-      state.selectedDate = state.settings.startDate;
-    }
-
-    function persistState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        settings: state.settings,
-        transactions: state.transactions
-      }));
-    }
-
-    function renderCategoryButtons() {
-      const expGrid = document.getElementById('expCatGrid');
-      expGrid.innerHTML = EXPENSE_CATEGORIES.map(c => `
-        <button class="cat-btn" onclick="submitTransaction('${c.id}')">
-          <span class="cat-btn-icon">${c.icon}</span>
-          <span class="cat-btn-label">${c.id}</span>
-        </button>
-      `).join('');
-
-      const incGrid = document.getElementById('incCatGrid');
-      incGrid.innerHTML = INCOME_CATEGORIES.map(c => `
-        <button class="cat-btn" onclick="submitTransaction('${c.id}')">
-          <span class="cat-btn-icon">${c.icon}</span>
-          <span class="cat-btn-label">${c.id}</span>
-        </button>
-      `).join('');
-    }
-
-    function toggleDrawer(id) {
-      const target = document.getElementById(id);
-      const isOpen = target.classList.contains('open');
-      document.querySelectorAll('.drawer').forEach(d => d.classList.remove('open'));
-      if (!isOpen) {
-        target.classList.add('open');
-        syncSettingsInputs();
-      }
-    }
-
-    function syncSettingsInputs() {
-      document.getElementById('inpStartDate').value = state.settings.startDate;
-      document.getElementById('inpEndDate').value = state.settings.endDate;
-      document.getElementById('inpCashLimit').value = state.settings.cashLimit;
-      document.getElementById('inpCardLimit').value = state.settings.cardLimit;
-    }
-
-    function saveSettings() {
-      const s = document.getElementById('inpStartDate').value;
-      const e = document.getElementById('inpEndDate').value;
-      const cashLim = parseInt(document.getElementById('inpCashLimit').value, 10) || 0;
-      const cardLim = parseInt(document.getElementById('inpCardLimit').value, 10) || 0;
-      if (s && e && s <= e) {
-        state.settings.startDate = s;
-        state.settings.endDate = e;
-        state.selectedDate = s;
-      }
-      state.settings.cashLimit = cashLim;
-      state.settings.cardLimit = cardLim;
-      persistState();
-      renderAll();
-    }
-
-    function applyCyclePreset(startDay) {
-      const cur = parseDate(state.settings.startDate);
-      const y = cur.getFullYear();
-      const m = cur.getMonth();
-      const s = new Date(y, m, startDay);
-      const e = new Date(y, m + 1, startDay - 1);
-      state.settings.startDate = toDateStr(s);
-      state.settings.endDate = toDateStr(e);
-      state.selectedDate = state.settings.startDate;
-      syncSettingsInputs();
-      persistState();
-      renderAll();
-    }
-
-    function shiftCycleMonth(delta) {
-      const s = parseDate(state.settings.startDate);
-      const e = parseDate(state.settings.endDate);
-      const nextS = new Date(s.getFullYear(), s.getMonth() + delta, s.getDate());
-      const nextE = new Date(e.getFullYear(), e.getMonth() + delta, e.getDate());
-      state.settings.startDate = toDateStr(nextS);
-      state.settings.endDate = toDateStr(nextE);
-      state.selectedDate = state.settings.startDate;
-      syncSettingsInputs();
-      persistState();
-      renderAll();
-    }
-
-    function switchView(view) {
-      state.currentView = view;
-      document.getElementById('calendarView').classList.toggle('hidden', view !== 'calendar');
-      document.getElementById('statsView').classList.toggle('hidden', view !== 'stats');
-      document.getElementById('btnViewCal').classList.toggle('active', view === 'calendar');
-      document.getElementById('btnViewStat').classList.toggle('active', view === 'stats');
-      renderAll();
-    }
-
-    function getActiveData() {
-      const { startDate, endDate } = state.settings;
-      const cardRange = getCardCycleRange(startDate);
-
-      let incomeTotal = 0;
-      let cashSpent = 0;
-      let cardSpent = 0;
-
-      const activeTxs = [];
-
-      state.transactions.forEach(tx => {
-        if (tx.type === 'income') {
-          if (tx.date >= startDate && tx.date <= endDate) {
-            incomeTotal += tx.amount;
-            activeTxs.push(tx);
-          }
-        } else if (tx.type === 'expense') {
-          if (tx.payMethod === 'cash') {
-            if (tx.date >= startDate && tx.date <= endDate) {
-              cashSpent += tx.amount;
-              activeTxs.push(tx);
-            }
-          } else if (tx.payMethod === 'card') {
-            if (tx.date >= cardRange.start && tx.date <= cardRange.end) {
-              cardSpent += tx.amount;
-              activeTxs.push(tx);
-            }
-          }
-        }
-      });
-
-      return {
-        startDate,
-        endDate,
-        cardRange,
-        incomeTotal,
-        cashSpent,
-        cardSpent,
-        totalExpense: cashSpent + cardSpent,
-        cashBalance: incomeTotal - cashSpent,
-        activeTxs
-      };
-    }
-
-    function updateGauge(remainElId, fillElId, usedElId, limitElId, limit, spent) {
-      const remain = limit - spent;
-      const pct = limit > 0 ? Math.max(0, Math.min(100, (remain / limit) * 100)) : 0;
-      const remainEl = document.getElementById(remainElId);
-      const fillEl = document.getElementById(fillElId);
-
-      remainEl.textContent = formatWon(remain);
-      remainEl.style.color = remain < 0 ? 'var(--red)' : (pct <= 25 ? 'var(--amber)' : 'var(--text-main)');
-
-      fillEl.style.width = pct + '%';
-      fillEl.style.backgroundColor = remain < 0 ? 'var(--red)' : (pct <= 25 ? 'var(--amber)' : 'var(--green)');
-
-      document.getElementById(usedElId).textContent = `사용 ${formatNum(spent)}원`;
-      document.getElementById(limitElId).textContent = `한도 ${Math.round(limit / 10000)}만`;
-    }
-
-    function renderSummaryAndGauges(data) {
-      const startMonth = Number(data.startDate.split('-')[1]);
-      document.getElementById('periodPillText').textContent =
-        `${startMonth}월 주기 (${shortDate(data.startDate)} ~ ${shortDate(data.endDate)})`;
-
-      document.getElementById('sumIncome').textContent = formatWon(data.incomeTotal);
-      document.getElementById('sumExpense').textContent = formatWon(data.totalExpense);
-      document.getElementById('sumCashBalance').textContent = formatWon(data.cashBalance);
-      document.getElementById('sumCashSpent').textContent = formatNum(data.cashSpent);
-      document.getElementById('sumCardSpent').textContent = formatNum(data.cardSpent);
-
-      document.getElementById('cashCycleTag').textContent = `${shortDate(data.startDate)}~${shortDate(data.endDate)}`;
-      document.getElementById('cardCycleTag').textContent = `${shortDate(data.cardRange.start)}~${shortDate(data.cardRange.end)}`;
-
-      updateGauge(
-        'cashRemainVal', 'cashGaugeFill', 'cashUsedText', 'cashLimitText',
-        state.settings.cashLimit, data.cashSpent
-      );
-      updateGauge(
-        'cardRemainVal', 'cardGaugeFill', 'cardUsedText', 'cardLimitText',
-        state.settings.cardLimit, data.cardSpent
-      );
-    }
-
-    function renderCalendar(data) {
-      const startD = parseDate(data.startDate);
-      const endD = parseDate(data.endDate);
-
-      // Start calendar grid on the Sunday of the startDate's week
-      const gridStart = new Date(startD);
-      gridStart.setDate(startD.getDate() - startD.getDay());
-
-      // End calendar grid on the Saturday of the endDate's week
-      const gridEnd = new Date(endD);
-      gridEnd.setDate(endD.getDate() + (6 - endD.getDay()));
-
-      // Map daily sums across all transactions
-      const dailyMap = {};
-      state.transactions.forEach(tx => {
-        if (!dailyMap[tx.date]) dailyMap[tx.date] = { inc: 0, exp: 0 };
-        if (tx.type === 'income') dailyMap[tx.date].inc += tx.amount;
-        else dailyMap[tx.date].exp += tx.amount;
-      });
-
-      const todayStr = toDateStr(new Date());
-      const cells = [];
-      let cursor = new Date(gridStart);
-
-      while (cursor <= gridEnd) {
-        const dStr = toDateStr(cursor);
-        const dayNum = cursor.getDate();
-        const dow = cursor.getDay();
-        const inRange = dStr >= data.startDate && dStr <= data.endDate;
-        const isSelected = !state.showAllTx && dStr === state.selectedDate;
-        const isToday = dStr === todayStr;
-        const totals = dailyMap[dStr] || { inc: 0, exp: 0 };
-
-        const classes = [
-          'cal-cell',
-          dow === 0 ? 'sun' : '',
-          dow === 6 ? 'sat' : '',
-          !inRange ? 'out-range' : '',
-          isSelected ? 'selected' : '',
-          isToday ? 'today' : ''
-        ].filter(Boolean).join(' ');
-
-        cells.push(`
-          <div class="${classes}" onclick="selectCalendarDate('${dStr}')">
-            <span class="cal-day-num">${dayNum}</span>
-            ${totals.inc > 0 ? `<span class="cal-inc">${formatNum(totals.inc)}</span>` : ''}
-            ${totals.exp > 0 ? `<span class="cal-exp">${formatNum(totals.exp)}</span>` : ''}
-          </div>
-        `);
-        cursor.setDate(cursor.getDate() + 1);
-      }
-
-      document.getElementById('calGrid').innerHTML = cells.join('');
-    }
-
-    function selectCalendarDate(dStr) {
-      state.selectedDate = dStr;
-      state.showAllTx = false;
-      renderAll();
-    }
-
-    function toggleShowAllTx() {
-      state.showAllTx = !state.showAllTx;
-      renderAll();
-    }
-
-    function getCategoryIcon(type, catId) {
-      const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
-      const found = list.find(c => c.id === catId);
-      return found ? found.icon : '📌';
-    }
-
-    function renderTxList(data) {
-      const toggleBtn = document.getElementById('toggleAllTxBtn');
-      toggleBtn.textContent = state.showAllTx ? '선택 날짜만 보기' : '전체 내역 보기';
-
-      let filtered = [];
-      if (state.showAllTx) {
-        filtered = [...data.activeTxs].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
-        document.getElementById('listHeaderTitle').textContent = '관리주기 · 카드주기 전체 내역';
-      } else {
-        filtered = state.transactions
-          .filter(tx => tx.date === state.selectedDate)
-          .sort((a, b) => b.id - a.id);
-        const [, m, d] = state.selectedDate.split('-');
-        document.getElementById('listHeaderTitle').textContent = `${Number(m)}월 ${Number(d)}일 내역`;
-      }
-
-      const dayExp = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-      const dayInc = filtered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-      let subParts = [];
-      if (dayInc > 0) subParts.push(`<span style="color:var(--green);">수입 ${formatNum(dayInc)}</span>`);
-      if (dayExp > 0) subParts.push(`<span style="color:var(--red);">지출 ${formatNum(dayExp)}</span>`);
-      document.getElementById('listHeaderTotal').innerHTML = subParts.join(' · ');
-
-      const container = document.getElementById('txListContainer');
-      if (filtered.length === 0) {
-        container.innerHTML = `<div class="empty-state">기록된 내역이 없습니다.<br/>우측 하단 <strong>+</strong> 버튼을 눌러 추가해 보세요.</div>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(tx => {
-        const icon = getCategoryIcon(tx.type, tx.category);
-        const isInc = tx.type === 'income';
-        const badgeClass = isInc ? 'income' : (tx.payMethod === 'card' ? 'card' : 'cash');
-        const badgeText = isInc ? '수입' : (tx.payMethod === 'card' ? '신용' : '현금');
-        return `
-          <div class="tx-item">
-            <div class="tx-left">
-              <div class="tx-icon">${icon}</div>
-              <div class="tx-info">
-                <div class="tx-cat-row">
-                  <span class="tx-cat">${tx.category}</span>
-                  <span class="tx-date-tag">${shortDate(tx.date)}</span>
-                </div>
-                ${tx.memo ? `<div class="tx-memo">${escapeHtml(tx.memo)}</div>` : ''}
-              </div>
-            </div>
-            <div class="tx-right">
-              <span class="pay-badge ${badgeClass}">${badgeText}</span>
-              <span class="tx-amount ${isInc ? 'inc' : 'exp'}">${isInc ? '+' : ''}${formatWon(tx.amount)}</span>
-              <button class="del-btn" onclick="deleteTx(${tx.id})" title="삭제">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderStats(data) {
-      const prevRanges = getPreviousRanges(data.startDate, data.endDate);
-      document.getElementById('statCardPeriodNote').textContent =
-        `카드 ${shortDate(data.cardRange.start)}~${shortDate(data.cardRange.end)} 반영`;
-
-      const curStats = {};
-      EXPENSE_CATEGORIES.forEach(c => {
-        curStats[c.id] = { icon: c.icon, total: 0, count: 0, cash: 0, card: 0 };
-      });
-
-      data.activeTxs.forEach(tx => {
-        if (tx.type !== 'expense') return;
-        if (!curStats[tx.category]) {
-          curStats[tx.category] = { icon: '📦', total: 0, count: 0, cash: 0, card: 0 };
-        }
-        curStats[tx.category].total += tx.amount;
-        curStats[tx.category].count += 1;
-        if (tx.payMethod === 'card') curStats[tx.category].card += tx.amount;
-        else curStats[tx.category].cash += tx.amount;
-      });
-
-      // Previous period totals for MoM comparison
-      const prevTotals = {};
-      state.transactions.forEach(tx => {
-        if (tx.type !== 'expense') return;
-        const inPrevCash = tx.payMethod === 'cash' && tx.date >= prevRanges.cashStart && tx.date <= prevRanges.cashEnd;
-        const inPrevCard = tx.payMethod === 'card' && tx.date >= prevRanges.cardStart && tx.date <= prevRanges.cardEnd;
-        if (inPrevCash || inPrevCard) {
-          prevTotals[tx.category] = (prevTotals[tx.category] || 0) + tx.amount;
-        }
-      });
-
-      const activeCats = Object.entries(curStats)
-        .filter(([, v]) => v.total > 0)
-        .sort((a, b) => b[1].total - a[1].total);
-
-      const container = document.getElementById('statListContainer');
-      if (activeCats.length === 0) {
-        container.innerHTML = `<div class="empty-state">이번 주기에 지출 내역이 아직 없습니다.</div>`;
-        return;
-      }
-
-      const grandTotal = data.totalExpense || 1;
-      container.innerHTML = activeCats.map(([catName, info]) => {
-        const sharePct = Math.round((info.total / grandTotal) * 100);
-        const cardPct = Math.round((info.card / info.total) * 100);
-        const cashPct = 100 - cardPct;
-        const prevAmt = prevTotals[catName] || 0;
-        const diff = info.total - prevAmt;
-
-        let momBadge = '';
-        if (prevAmt > 0 && diff > 0) {
-          momBadge = `<span class="mom-up">전월 대비 ▲${formatNum(diff)}원</span>`;
-        } else if (prevAmt > 0 && diff < 0) {
-          momBadge = `<span class="mom-down">전월 대비 ▼${formatNum(Math.abs(diff))}원</span>`;
-        }
-
-        return `
-          <div class="stat-row">
-            <div class="stat-top">
-              <div class="stat-name-wrap">
-                <span class="stat-name">${info.icon} ${catName}</span>
-                <span class="count-pill">총 ${info.count}회</span>
-                ${momBadge}
-              </div>
-              <span class="stat-amount">${formatWon(info.total)}</span>
-            </div>
-            <div class="stat-bar-bg">
-              <div class="stat-bar-fill" style="width:${sharePct}%;"></div>
-            </div>
-            <div class="stat-meta">
-              <span>전체 지출의 ${sharePct}%</span>
-              <span>💳 신용 ${cardPct}% · 💵 현금 ${cashPct}%</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function openEntryModal() {
-      document.getElementById('entryDate').value = state.selectedDate || state.settings.startDate;
-      document.getElementById('entryAmount').value = '';
-      document.getElementById('entryMemo').value = '';
-      setEntryType('expense');
-      document.getElementById('entryModal').classList.add('open');
-    }
-
-    function closeEntryModal() {
-      document.getElementById('entryModal').classList.remove('open');
-    }
-
-    function setEntryType(type) {
-      state.entryType = type;
-      const isExp = type === 'expense';
-      document.getElementById('tabExp').classList.toggle('active', isExp);
-      document.getElementById('tabInc').classList.toggle('active', !isExp);
-      document.getElementById('payToggleWrap').classList.toggle('hidden', !isExp);
-      document.getElementById('expCatGrid').classList.toggle('hidden', !isExp);
-      document.getElementById('incCatGrid').classList.toggle('hidden', isExp);
-      document.getElementById('quickChipsExp').classList.toggle('hidden', !isExp);
-      document.getElementById('quickChipsInc').classList.toggle('hidden', isExp);
-    }
-
-    function setPayMethod(method) {
-      state.payMethod = method;
-      document.getElementById('payCashBtn').classList.toggle('active', method === 'cash');
-      document.getElementById('payCardBtn').classList.toggle('active', method === 'card');
-    }
-
-    function addAmount(delta) {
-      const inp = document.getElementById('entryAmount');
-      const cur = parseInt(inp.value, 10) || 0;
-      inp.value = cur + delta;
-    }
-
-    function setAmount(val) {
-      document.getElementById('entryAmount').value = val === 0 ? '' : val;
-    }
-
-    function submitTransaction(category) {
-      const amount = parseInt(document.getElementById('entryAmount').value, 10);
-      const date = document.getElementById('entryDate').value;
-      const memo = document.getElementById('entryMemo').value.trim();
-
-      if (!amount || amount <= 0) {
-        alert('금액을 먼저 입력해 주세요.');
-        document.getElementById('entryAmount').focus();
-        return;
-      }
-      if (!date) {
-        alert('날짜를 선택해 주세요.');
-        return;
-      }
-
-      state.transactions.push({
-        id: Date.now(),
-        type: state.entryType,
-        payMethod: state.entryType === 'expense' ? state.payMethod : 'income',
-        date,
-        category,
-        amount,
-        memo
-      });
-
-      state.selectedDate = date;
-      persistState();
-      closeEntryModal();
-      renderAll();
-    }
-
-    function deleteTx(id) {
-      if (!confirm('이 내역을 삭제할까요?')) return;
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      persistState();
-      renderAll();
-    }
-
-    function exportBackup() {
-      const blob = new Blob([JSON.stringify({
-        settings: state.settings,
-        transactions: state.transactions
-      }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `my_budget_backup_${toDateStr(new Date())}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed.settings) state.settings = { ...state.settings, ...parsed.settings };
-          if (Array.isArray(parsed.transactions)) state.transactions = parsed.transactions;
-          persistState();
-          renderAll();
-          alert('백업 데이터를 성공적으로 불러왔습니다.');
-        } catch (err) {
-          alert('올바른 백업 파일이 아닙니다.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function resetAllData() {
-      if (!confirm('저장된 모든 가계부 내역을 초기화할까요?')) return;
-      state.transactions = [];
-      persistState();
-      renderAll();
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function renderAll() {
-      const data = getActiveData();
-      renderSummaryAndGauges(data);
-      if (state.currentView === 'calendar') {
-        renderCalendar(data);
-        renderTxList(data);
-      } else {
-        renderStats(data);
-      }
-    }
-
-    // Init
-    loadState();
-    renderCategoryButtons();
-    renderAll();
-  </script>
-</body>
-</html>
+      <div id="shinhanRemainVal" class="gauge-remain">200,000원</div>
+      <div class="
