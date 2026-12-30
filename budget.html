@@ -263,6 +263,15 @@
       color: var(--text-main);
     }
 
+    .split-card-total {
+      width: 100%;
+      text-align: right;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
     /* Triple Limit Gauges */
     .gauges-wrap {
       padding: 10px 12px 4px;
@@ -597,8 +606,15 @@
     }
 
     .stat-row {
-      padding: 10px 0;
+      padding: 10px 4px;
       border-bottom: 1px solid #F1F5F9;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .stat-row:active {
+      background: #F8FAFC;
     }
 
     .stat-row:last-child { border-bottom: none; }
@@ -674,6 +690,62 @@
       font-size: 10.5px;
       color: var(--text-sub);
       gap: 6px;
+    }
+
+    .stat-detail-list {
+      margin-top: 8px;
+      padding: 6px 10px;
+      background: #F8FAFC;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+    }
+
+    .stat-detail-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 2px;
+      border-bottom: 1px solid #E2E8F0;
+      font-size: 12px;
+      gap: 8px;
+    }
+
+    .stat-detail-item:last-child {
+      border-bottom: none;
+    }
+
+    .stat-detail-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .stat-detail-date {
+      font-size: 11px;
+      color: var(--text-sub);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .stat-detail-memo {
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat-detail-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stat-detail-amt {
+      font-weight: 700;
+      color: var(--text-main);
     }
 
     /* Floating Action Button */
@@ -1024,6 +1096,7 @@
         <span>삼성</span>
         <span id="sumSamsungSpent">0</span>
       </div>
+      <div id="sumCardTotalText" class="split-card-total">(카드 합계 0원)</div>
     </div>
   </section>
 
@@ -1046,7 +1119,7 @@
 
     <div class="gauge-card">
       <div class="gauge-header">
-        <span class="gauge-title">🔵 신한카드</span>
+        <span class="gauge-title">🔵 신한카드 잔액</span>
         <span id="shinhanCycleTag" class="gauge-badge">12.04~01.03</span>
       </div>
       <div id="shinhanRemainVal" class="gauge-remain">200,000원</div>
@@ -1061,7 +1134,7 @@
 
     <div class="gauge-card">
       <div class="gauge-header">
-        <span class="gauge-title">⚫ 삼성카드</span>
+        <span class="gauge-title">⚫ 삼성카드 잔액</span>
         <span id="samsungCycleTag" class="gauge-badge">12.06~01.05</span>
       </div>
       <div id="samsungRemainVal" class="gauge-remain">150,000원</div>
@@ -1100,7 +1173,7 @@
   <main id="statsView" class="hidden">
     <section class="section-card">
       <div class="stat-banner">
-        <span>📊 항목별 비중 · 건수 · 전월 대비</span>
+        <span>📊 항목별 비중 · 건수 · 전월 대비 (항목 탭 시 상세)</span>
         <span id="statCardPeriodNote" style="font-weight:700;"></span>
       </div>
       <div id="statListContainer"></div>
@@ -1223,7 +1296,8 @@
       currentView: 'calendar',
       entryType: 'expense',
       payMethod: 'cash',
-      editingId: null
+      editingId: null,
+      expandedStatCat: null
     };
 
     function formatWon(num) {
@@ -1478,6 +1552,7 @@
       document.getElementById('sumCashSpent').textContent = formatNum(data.cashSpent);
       document.getElementById('sumShinhanSpent').textContent = formatNum(data.shinhanSpent);
       document.getElementById('sumSamsungSpent').textContent = formatNum(data.samsungSpent);
+      document.getElementById('sumCardTotalText').textContent = `(카드 합계 ${formatWon(data.shinhanSpent + data.samsungSpent)})`;
 
       document.getElementById('cashCycleTag').textContent = `${shortDate(data.startDate)}~${shortDate(data.endDate)}`;
       document.getElementById('shinhanCycleTag').textContent = `${shortDate(data.cycles.shinhan.start)}~${shortDate(data.cycles.shinhan.end)}`;
@@ -1628,6 +1703,11 @@
       }).join('');
     }
 
+    function toggleStatCategory(catName) {
+      state.expandedStatCat = state.expandedStatCat === catName ? null : catName;
+      renderStats(getActiveData());
+    }
+
     function renderStats(data) {
       const prevRanges = getPreviousRanges(data.startDate, data.endDate);
       document.getElementById('statCardPeriodNote').textContent =
@@ -1635,16 +1715,17 @@
 
       const curStats = {};
       EXPENSE_CATEGORIES.forEach(c => {
-        curStats[c.id] = { icon: c.icon, total: 0, count: 0, cash: 0, shinhan: 0, samsung: 0 };
+        curStats[c.id] = { icon: c.icon, total: 0, count: 0, cash: 0, shinhan: 0, samsung: 0, items: [] };
       });
 
       data.activeTxs.forEach(tx => {
         if (tx.type !== 'expense') return;
         if (!curStats[tx.category]) {
-          curStats[tx.category] = { icon: '📦', total: 0, count: 0, cash: 0, shinhan: 0, samsung: 0 };
+          curStats[tx.category] = { icon: '📦', total: 0, count: 0, cash: 0, shinhan: 0, samsung: 0, items: [] };
         }
         curStats[tx.category].total += tx.amount;
         curStats[tx.category].count += 1;
+        curStats[tx.category].items.push(tx);
         if (tx.payMethod === 'shinhan') curStats[tx.category].shinhan += tx.amount;
         else if (tx.payMethod === 'samsung') curStats[tx.category].samsung += tx.amount;
         else curStats[tx.category].cash += tx.amount;
@@ -1689,11 +1770,36 @@
         if (info.shinhan > 0) methodParts.push(`신한 ${formatNum(info.shinhan)}`);
         if (info.samsung > 0) methodParts.push(`삼성 ${formatNum(info.samsung)}`);
 
+        const isExpanded = state.expandedStatCat === catName;
+        let detailHtml = '';
+        if (isExpanded) {
+          const sortedItems = [...info.items].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+          detailHtml = `
+            <div class="stat-detail-list" onclick="event.stopPropagation()">
+              ${sortedItems.map(tx => {
+                const badge = getPayBadgeInfo(tx);
+                return `
+                  <div class="stat-detail-item">
+                    <div class="stat-detail-left">
+                      <span class="stat-detail-date">${shortDate(tx.date)}</span>
+                      <span class="stat-detail-memo">${tx.memo ? escapeHtml(tx.memo) : catName}</span>
+                    </div>
+                    <div class="stat-detail-right">
+                      <span class="pay-badge ${badge.cls}">${badge.text}</span>
+                      <span class="stat-detail-amt">${formatWon(tx.amount)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
         return `
-          <div class="stat-row">
+          <div class="stat-row" onclick="toggleStatCategory('${catName}')">
             <div class="stat-top">
               <div class="stat-name-wrap">
-                <span class="stat-name">${info.icon} ${catName}</span>
+                <span class="stat-name">${info.icon} ${catName} ${isExpanded ? '▴' : '▾'}</span>
                 <span class="count-pill">총 ${info.count}회</span>
                 ${momBadge}
               </div>
@@ -1706,6 +1812,7 @@
               <span>전체 지출의 ${sharePct}%</span>
               <span>${methodParts.join(' · ')}</span>
             </div>
+            ${detailHtml}
           </div>
         `;
       }).join('');
