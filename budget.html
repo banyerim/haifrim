@@ -287,6 +287,17 @@
       box-shadow: var(--shadow);
       border: 1px solid rgba(226, 232, 240, 0.85);
       min-width: 0;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .gauge-card.active {
+      border-color: var(--mint-end);
+      background: #F0FDFA;
+    }
+
+    .gauge-card:active {
+      background: #F8FAFC;
     }
 
     .gauge-header {
@@ -344,6 +355,29 @@
       display: flex;
       justify-content: space-between;
       letter-spacing: -0.3px;
+    }
+
+    /* Expandable Gauge Detail Panel */
+    .gauge-detail-panel {
+      margin: 4px 12px 2px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid #CCFBF1;
+      animation: slideDown 0.18s ease;
+    }
+
+    .gauge-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #F1F5F9;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
     }
 
     /* Calendar Card */
@@ -1102,7 +1136,7 @@
 
   <!-- Triple Remaining-Limit Gauges -->
   <section class="gauges-wrap">
-    <div class="gauge-card">
+    <div id="gaugeCardCash" class="gauge-card" onclick="toggleGaugeDetail('cash')">
       <div class="gauge-header">
         <span class="gauge-title">💵 현금 잔액</span>
         <span id="cashCycleTag" class="gauge-badge">12.17~01.16</span>
@@ -1117,7 +1151,7 @@
       </div>
     </div>
 
-    <div class="gauge-card">
+    <div id="gaugeCardShinhan" class="gauge-card" onclick="toggleGaugeDetail('shinhan')">
       <div class="gauge-header">
         <span class="gauge-title">🔵 신한카드 잔액</span>
         <span id="shinhanCycleTag" class="gauge-badge">12.04~01.03</span>
@@ -1132,7 +1166,7 @@
       </div>
     </div>
 
-    <div class="gauge-card">
+    <div id="gaugeCardSamsung" class="gauge-card" onclick="toggleGaugeDetail('samsung')">
       <div class="gauge-header">
         <span class="gauge-title">⚫ 삼성카드 잔액</span>
         <span id="samsungCycleTag" class="gauge-badge">12.06~01.05</span>
@@ -1147,6 +1181,9 @@
       </div>
     </div>
   </section>
+
+  <!-- Expandable Gauge Detail Panel -->
+  <div id="gaugeDetailPanel" class="gauge-detail-panel hidden"></div>
 
   <!-- VIEW 1: Calendar + Daily Transactions -->
   <main id="calendarView">
@@ -1297,7 +1334,8 @@
       entryType: 'expense',
       payMethod: 'cash',
       editingId: null,
-      expandedStatCat: null
+      expandedStatCat: null,
+      expandedGauge: null
     };
 
     function formatWon(num) {
@@ -1474,6 +1512,11 @@
       renderAll();
     }
 
+    function toggleGaugeDetail(method) {
+      state.expandedGauge = state.expandedGauge === method ? null : method;
+      renderGaugeDetail(getActiveData());
+    }
+
     function getActiveData() {
       const { startDate, endDate } = state.settings;
       const cycles = getCardCycles(startDate);
@@ -1570,6 +1613,60 @@
         'samsungRemainVal', 'samsungGaugeFill', 'samsungUsedText', 'samsungLimitText',
         state.settings.samsungLimit, data.samsungSpent
       );
+
+      renderGaugeDetail(data);
+    }
+
+    function renderGaugeDetail(data) {
+      const method = state.expandedGauge;
+      document.getElementById('gaugeCardCash').classList.toggle('active', method === 'cash');
+      document.getElementById('gaugeCardShinhan').classList.toggle('active', method === 'shinhan');
+      document.getElementById('gaugeCardSamsung').classList.toggle('active', method === 'samsung');
+
+      const panel = document.getElementById('gaugeDetailPanel');
+      if (!method) {
+        panel.classList.add('hidden');
+        panel.innerHTML = '';
+        return;
+      }
+
+      const metaMap = {
+        cash: { title: '💵 현금 지출 내역', total: data.cashSpent, badgeCls: 'cash', badgeText: '현금' },
+        shinhan: { title: '🔵 신한카드 지출 내역', total: data.shinhanSpent, badgeCls: 'shinhan', badgeText: '신한' },
+        samsung: { title: '⚫ 삼성카드 지출 내역', total: data.samsungSpent, badgeCls: 'samsung', badgeText: '삼성' }
+      };
+      const meta = metaMap[method];
+      const items = data.activeTxs
+        .filter(tx => tx.type === 'expense' && tx.payMethod === method)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      const listHtml = items.length === 0
+        ? `<div class="empty-state" style="padding:14px 8px;">해당 주기에 기록된 내역이 없습니다.</div>`
+        : `<div class="stat-detail-list" style="margin-top:4px;">
+            ${items.map(tx => {
+              const icon = getCategoryIcon('expense', tx.category);
+              return `
+                <div class="stat-detail-item">
+                  <div class="stat-detail-left">
+                    <span class="stat-detail-date">${shortDate(tx.date)}</span>
+                    <span class="stat-detail-memo">${icon} ${tx.category}${tx.memo ? ' · ' + escapeHtml(tx.memo) : ''}</span>
+                  </div>
+                  <div class="stat-detail-right">
+                    <span class="stat-detail-amt">${formatWon(tx.amount)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>`;
+
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="gauge-detail-header">
+          <span>${meta.title} (${items.length}건 · ${formatWon(meta.total)})</span>
+          <button class="chip-btn" style="padding:2px 8px;" onclick="toggleGaugeDetail('${method}')">닫기 ✕</button>
+        </div>
+        ${listHtml}
+      `;
     }
 
     function renderCalendar(data) {
